@@ -1,0 +1,51 @@
+name: short
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mi-short/**'
+      - '.github/workflows/short.yml'
+
+jobs:
+  dibujar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: three.js para el dibujo
+        working-directory: extraido/blender-shorts/web
+        run: npm install --no-audit --no-fund --loglevel=error
+
+      - name: Comprobar el navegador
+        run: |
+          which google-chrome || which google-chrome-stable || which chromium || echo 'sin navegador'
+          google-chrome --version || true
+
+      - name: Fotogramas de prueba (5 momentos)
+        continue-on-error: true
+        run: |
+          node extraido/blender-shorts/cartoon/make.mjs mi-short/scene.js mi-short/out/test.png --at 0.6,2.6,5.0,7.4,9.4
+          ls -l mi-short/out || true
+
+      - name: El video completo
+        run: |
+          node extraido/blender-shorts/cartoon/make.mjs mi-short/scene.js mi-short/out/short.mp4
+          ls -lh mi-short/out
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
+            -of default=nw=1 mi-short/out/short.mp4
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: short-torre-eiffel-${{ github.run_number }}
+          path: |
+            mi-short/out/*.mp4
+            mi-short/out/*.png
+          if-no-files-found: warn
