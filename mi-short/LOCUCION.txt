@@ -1,0 +1,36 @@
+# Locución para Piper (español). Objetivo: encajar en los 58 s del video.
+# El workflow lee solo las líneas que van desde la primera línea de abajo
+# hasta la marca ===, así que no edites esa marca.
+
+Un hombre vendió la torre Eiffel. Y no era suya.
+París, 1925. Mantener la torre costaba una fortuna,
+y corría el rumor de que la iban a demoler.
+Victor Lustig olió el negocio.
+Se hizo pasar por director del ministerio.
+Y mandó cartas con membretes falsos a seis chatarreros.
+Los citó en un hotel de lujo.
+Les dijo: el gobierno subasta la torre.
+Ganó André Poisson.
+Pagó en efectivo, y un soborno para cerrar el trato.
+Pero Poisson empezó a sospechar.
+Y Lustig le dijo que él también había sobornado. Y huyó.
+Poisson no lo denunció. Le daba vergüenza.
+Un mes después, Lustig volvió.
+Y vendió la torre otra vez.
+Este sí denunció. Pero Lustig ya estaba en América.
+Nunca pagó por la torre. Ni por la segunda.
+En 1935 lo atraparon por falsificar dinero.
+Murió en Alcatraz.
+Pero la torre sigue en pie.
+Y alguien podría venderla otra vez.
+
+=== INSTRUCCIONES (no se leen) ===
+
+- Voz: Piper, es_ES-sharvard-medium, la misma del short del ejército.
+- El workflow la ajusta con atempo para que dure 56 s, dejando 2 s de
+  margen sobre los 58 del video, y la mezcla sobre el video mudo.
+- Sin cifras de dinero: no hay ninguna en la locución, y así queda.
+- El bucle: la última frase es "Y alguien podría venderla otra vez" y la
+  primera es "Un hombre vendió la torre Eiffel". Si algún día se regraba
+  con voz humana, cortar la última frase sobre "venderla" y abrir con la
+  primera tal cual.

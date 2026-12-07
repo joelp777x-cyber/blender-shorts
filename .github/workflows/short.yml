@@ -40,6 +40,42 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
             -of default=nw=1 mi-short/out/short.mp4
 
+      # La voz la genera Piper (español, gratis) en el servidor y se mezcla
+      # sobre el video, que sale mudo de make.mjs.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Voz (Piper, español) ajustada a 56 s
+        run: |
+          set -e
+          pip install --quiet piper-tts
+          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
+          curl -fsSL -o voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
+          curl -fsSL -o voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
+          # Solo el bloque de locución, sin las instrucciones del archivo.
+          sed -n '/^Un hombre vendió/,/^===/p' mi-short/LOCUCION.txt | grep -v '^===' > locucion.txt
+          piper --model voz.onnx --output_file voz.wav < locucion.txt
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voz.wav)
+          echo "voz cruda: $DUR s"
+          FF=$(python3 -c "print(f'{max(0.5, min(2.0, $DUR/56)):.4f}')")
+          echo "atempo: $FF"
+          ffmpeg -y -v error -i voz.wav -filter:a "atempo=$FF" -ar 44100 mi-short/out/voz.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 mi-short/out/voz.mp3
+
+      - name: Mezclar voz sobre el video
+        run: |
+          set -e
+          # Ambiente de hotel muy bajo (ruido rosa) + la voz encima.
+          ffmpeg -y -v error -f lavfi -i anullsrc=r=44100:cl=mono -t 58 -q:a 9 /tmp/amb.wav
+          ffmpeg -y -v error -i /tmp/amb.wav -f lavfi -i "anoisesrc=color=pink:amplitude=0.012:duration=58" \
+            -filter_complex "[0:a][1:a]amix=inputs=2:duration=first[a]" -map "[a]" -ar 44100 /tmp/ambiente.wav
+          ffmpeg -y -v error -i mi-short/out/short.mp4 -i /tmp/ambiente.wav -i mi-short/out/voz.mp3 \
+            -filter_complex "[1:a]volume=0.35[amb];[amb][2:a]amix=inputs=2:duration=first:dropout_transition=0[a]" \
+            -map 0:v -map "[a]" -c:v copy -shortest mi-short/out/short-con-voz.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
+            -of default=nw=1 mi-short/out/short-con-voz.mp4
+
       # El MP4 queda en el repositorio, en mi-short/out/, para verlo y descargarlo
       # desde Files sin pasar por los artifacts.
       - name: Guardar el MP4 en el repositorio
@@ -49,7 +85,7 @@ jobs:
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
           git add -f mi-short/out
-          git commit -m 'Short de la Torre Eiffel: video y fotogramas' || echo 'nada nuevo'
+          git commit -m 'Short de la Torre Eiffel: video, fotogramas y voz' || echo 'nada nuevo'
           git pull --rebase || true
           git push || echo 'no se pudo empujar'
 
