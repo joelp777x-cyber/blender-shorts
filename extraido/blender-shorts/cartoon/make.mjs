@@ -76,6 +76,11 @@ const profile = await mkdtemp(path.join(os.tmpdir(), 'cartoon-browser-'));
 const flags = ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--enable-gpu', '--ignore-gpu-blocklist',
   '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--window-size=1080,1920', 'about:blank'];
 if (process.platform === 'darwin') flags.splice(1, 0, '--use-angle=metal');
+// Sin GPU (GitHub Actions, servidores): SwiftShader dibuja WebGL por software.
+if (process.platform === 'linux' && !process.env.CARTOON_GPU) {
+  flags.splice(1, 0, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+    '--disable-gpu-sandbox', '--no-sandbox', '--disable-dev-shm-usage');
+}
 const browser = spawn(chrome, flags, {stdio: 'ignore'});
 const stop = async code => { browser.kill(); server.close(); await new Promise(r => setTimeout(r, 300)); await rm(profile, {recursive: true, force: true}).catch(() => {}); process.exit(code); };
 let target;

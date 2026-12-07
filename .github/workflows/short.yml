@@ -14,7 +14,7 @@ permissions:
 jobs:
   dibujar:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 175
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +45,7 @@ jobs:
       - name: Guardar el MP4 en el repositorio
         if: always()
         run: |
-          set -e
+          mkdir -p mi-short/out
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
           git add -f mi-short/out
