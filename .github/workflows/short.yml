@@ -8,6 +8,9 @@ on:
       - 'mi-short/**'
       - '.github/workflows/short.yml'
 
+permissions:
+  contents: write
+
 jobs:
   dibujar:
     runs-on: ubuntu-latest
@@ -15,18 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Node 22: make.mjs usa WebSocket, que Node 20 no tiene.
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: three.js para el dibujo
         working-directory: extraido/blender-shorts/web
         run: npm install --no-audit --no-fund --loglevel=error
-
-      - name: Comprobar el navegador
-        run: |
-          which google-chrome || which google-chrome-stable || which chromium || echo 'sin navegador'
-          google-chrome --version || true
 
       - name: Fotogramas de prueba (5 momentos)
         continue-on-error: true
@@ -40,6 +39,19 @@ jobs:
           ls -lh mi-short/out
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
             -of default=nw=1 mi-short/out/short.mp4
+
+      # El MP4 queda en el repositorio, en mi-short/out/, para verlo y descargarlo
+      # desde Files sin pasar por los artifacts.
+      - name: Guardar el MP4 en el repositorio
+        if: always()
+        run: |
+          set -e
+          git config user.name 'FreeMilk'
+          git config user.email 'noreply@freemilk.app'
+          git add -f mi-short/out
+          git commit -m 'Short de la Torre Eiffel: video y fotogramas' || echo 'nada nuevo'
+          git pull --rebase || true
+          git push || echo 'no se pudo empujar'
 
       - uses: actions/upload-artifact@v4
         if: always()
