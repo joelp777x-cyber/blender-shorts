@@ -1,0 +1,39 @@
+name: descomprimir
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'blender-shorts.zip'
+      - '.github/workflows/descomprimir.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  descomprimir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descomprimir y listar
+        run: |
+          set -e
+          unzip -o -q blender-shorts.zip -d extraido
+          echo '--- estructura ---'
+          find extraido -type f | sort | sed 's/^/  /'
+          echo '--- tamaños ---'
+          du -sh extraido
+          echo '--- SKILL.md encontrados ---'
+          find extraido -iname 'SKILL.md' -print
+
+      - name: Publicar el contenido en el repositorio
+        run: |
+          set -e
+          git config user.name 'FreeMilk'
+          git config user.email 'noreply@freemilk.app'
+          git add extraido
+          git commit -m 'Contenido del zip descomprimido' || echo 'nada nuevo'
+          git push
