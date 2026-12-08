@@ -2,6 +2,7 @@ name: unir
 
 # Une los fotogramas que ya están dibujados en mi-short/out/short-frames/
 # con ffmpeg, genera la voz con Piper y mezcla. No redibuja nada.
+# (re-lanzado a mano mientras llega el dibujo de los cinco escenarios)
 on:
   workflow_dispatch:
   push:

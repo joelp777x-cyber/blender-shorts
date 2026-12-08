@@ -64,9 +64,10 @@ for i in range(n):
 args = []
 for p in piezas:
     args += ['-i', p]
+etiquetas = ''.join(f'[{i}:a]' for i in range(len(piezas)))
 run(['ffmpeg', '-y', '-v', 'error', *args,
-     '-filter_complex', f'concat:n={len(piezas)}:v=0:a=1',
-     '-ar', '44100', '/tmp/voz.wav'])
+     '-filter_complex', f'{etiquetas}concat=n={len(piezas)}:v=0:a=1[vz]',
+     '-map', '[vz]', '-ar', '44100', '/tmp/voz.wav'])
 fin_voz = empieza[-1] + D[-1]
 print(f'voz.wav: {dur("/tmp/voz.wav"):.2f} s (esperados {fin_voz:.2f})')
 if abs(dur('/tmp/voz.wav') - fin_voz) > 1.0:
