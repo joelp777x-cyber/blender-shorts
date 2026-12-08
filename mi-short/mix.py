@@ -51,19 +51,26 @@ for i in range(n):
     empieza.append(empiez)
     s += D[i] + P
 
-# la voz final: cada línea estirada, unidas con sus silencios
-run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono',
-     '-t', f'{P:.3f}', '/tmp/sil.wav'])
-with open('/tmp/lista.txt', 'w') as f:
-    for i in range(n):
-        a = f'/tmp/lineas/{i + 1}_a.wav'
-        run(['ffmpeg', '-y', '-v', 'error', '-i', f'/tmp/lineas/{i + 1}.wav',
-             '-filter:a', f'atempo={atempo:.4f}', '-ar', '22050', '-ac', '1', a])
-        f.write(f"file '{a}'\n")
-        if i < n - 1:
-            f.write("file '/tmp/sil.wav'\n")
-run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', '/tmp/lista.txt',
-     '-c', 'copy', '/tmp/voz.wav'])
+# la voz final: cada línea estirada, unidas con sus silencios por el filtro
+# concat (más fiable que el concat demuxer, que aquí cortó el final del audio)
+piezas = []
+for i in range(n):
+    a = f'/tmp/lineas/{i + 1}_a.wav'
+    run(['ffmpeg', '-y', '-v', 'error', '-i', f'/tmp/lineas/{i + 1}.wav',
+         '-filter:a', f'atempo={atempo:.4f}', '-ar', '22050', '-ac', '1', a])
+    piezas.append(a)
+    if i < n - 1:
+        piezas.append('/tmp/sil.wav')
+args = []
+for p in piezas:
+    args += ['-i', p]
+run(['ffmpeg', '-y', '-v', 'error', *args,
+     '-filter_complex', f'concat:n={len(piezas)}:v=0:a=1',
+     '-ar', '44100', '/tmp/voz.wav'])
+fin_voz = empieza[-1] + D[-1]
+print(f'voz.wav: {dur("/tmp/voz.wav"):.2f} s (esperados {fin_voz:.2f})')
+if abs(dur('/tmp/voz.wav') - fin_voz) > 1.0:
+    sys.exit('la voz no cuadra con los tiempos medidos: revisar el concat')
 run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/voz.wav', '-ar', '44100', 'mi-short/out/voz.mp3'])
 
 # subtítulos: bloques de 2 palabras; una línea de 3 palabras va entera
@@ -119,10 +126,11 @@ with open('mi-short/out/subs.ass', 'w', encoding='utf-8') as f:
 run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.012:duration=58',
      '-ar', '44100', '/tmp/amb.wav'])
 
-# quemar los subtítulos en el video y mezclar la voz con el ambiente
+# quemar los subtítulos en el video y mezclar: la voz se rellena hasta 58 s
+# para que el audio no corte el video, y el ambiente queda debajo
 run(['ffmpeg', '-y', '-v', 'error', '-i', 'mi-short/out/short.mp4', '-i', 'mi-short/out/voz.mp3',
      '-i', '/tmp/amb.wav', '-filter_complex',
-     "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0[a];[0:v]ass=mi-short/out/subs.ass[v]",
+     "[1:a]apad=whole_dur=58[v];[v][2:a]amix=inputs=2:duration=first:dropout_transition=0[a];[0:v]ass=mi-short/out/subs.ass[v]",
      '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest',
      'mi-short/out/short-con-voz.mp4'])
