@@ -38,29 +38,16 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
             -of default=nw=1 mi-short/out/short.mp4
 
-      - name: Voz (Piper, español) ajustada a 56 s
+      - name: Voz medida + subtítulos quemados + mezcla
         run: |
           set -e
           pip install --quiet piper-tts
           BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
-          curl -fsSL -o voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
-          curl -fsSL -o voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
-          sed -n '/^Un hombre vendió/,/^===/p' mi-short/LOCUCION.txt | grep -v '^===' > locucion.txt
-          piper --model voz.onnx --output_file voz.wav < locucion.txt
-          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voz.wav)
-          echo "voz cruda: $DUR s"
-          FF=$(python3 -c "print(f'{max(0.5, min(2.0, $DUR/56)):.4f}')")
-          echo "atempo: $FF"
-          ffmpeg -y -v error -i voz.wav -filter:a "atempo=$FF" -ar 44100 mi-short/out/voz.mp3
-          ffprobe -v error -show_entries format=duration -of csv=p=0 mi-short/out/voz.mp3
-
-      - name: Mezclar voz sobre el video
-        run: |
-          set -e
-          ffmpeg -y -v error -f lavfi -i "anoisesrc=color=pink:amplitude=0.012:duration=58" -ar 44100 /tmp/ambiente.wav
-          ffmpeg -y -v error -i mi-short/out/short.mp4 -i /tmp/ambiente.wav -i mi-short/out/voz.mp3 \
-            -filter_complex "[1:a]volume=0.35[amb];[amb][2:a]amix=inputs=2:duration=first:dropout_transition=0[a]" \
-            -map 0:v -map "[a]" -c:v copy -shortest mi-short/out/short-con-voz.mp4
+          curl -fsSL -o /tmp/voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
+          curl -fsSL -o /tmp/voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
+          sed -n '/^Un hombre vendió/,/^===/p' mi-short/LOCUCION.txt | grep -v '^===' > /tmp/locucion.txt
+          python3 mi-short/mix.py
+          ls -lh mi-short/out
           ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
             -of default=nw=1 mi-short/out/short-con-voz.mp4
 
