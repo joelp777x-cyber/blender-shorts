@@ -24,10 +24,15 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: ffmpeg (fue lo que faltó la vez anterior)
+      - name: ffmpeg (espejo por HTTPS y reintentos; el espejo de EC2 falla)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo sed -i 's|http://[a-z0-9.-]*archive.ubuntu.com|https://archive.ubuntu.com|g; s|http://security.ubuntu.com|https://security.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
+          for i in 1 2 3; do
+            sudo apt-get update -o Acquire::Retries=8 && break || sleep 20
+          done
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends ffmpeg && break || sleep 30
+          done
           ffmpeg -version | head -1
 
       - name: Unir los fotogramas en el video
