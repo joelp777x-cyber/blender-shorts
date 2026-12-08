@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - '.github/workflows/unir.yml'
+      - 'mi-short/out/short-frames/**'
 
 permissions:
   contents: write
@@ -54,11 +55,17 @@ jobs:
       - name: Guardar los MP4 en el repositorio
         if: always()
         run: |
+          set -e
+          cp -r mi-short/out /tmp/out-nuevo
+          git fetch origin main
+          git reset --hard origin/main
+          rm -rf mi-short/out
+          cp -r /tmp/out-nuevo mi-short/out
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
-          git add -f mi-short/out/short.mp4 mi-short/out/short-con-voz.mp4 mi-short/out/voz.mp3 2>/dev/null || true
+          git add -f mi-short/out/short.mp4 mi-short/out/short-con-voz.mp4 \
+            mi-short/out/voz.mp3 mi-short/out/subs.ass || true
           git commit -m 'Short de la Torre Eiffel: MP4 unido y con voz' || echo 'nada nuevo'
-          git pull --rebase || true
           git push || echo 'no se pudo empujar'
 
       - uses: actions/upload-artifact@v4

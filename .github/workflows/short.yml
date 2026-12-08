@@ -27,7 +27,7 @@ jobs:
         working-directory: extraido/blender-shorts/web
         run: npm install --no-audit --no-fund --loglevel=error
 
-      # ffmpeg: fue lo que faltó en la ejecución anterior (los fotogramas se
+      # ffmpeg: fue lo que faltó en una ejecución anterior (los fotogramas se
       # dibujaron, pero make.mjs no pudo unirlos en MP4 porque no existía).
       - name: ffmpeg
         run: |
@@ -48,37 +48,25 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
             -of default=nw=1 mi-short/out/short.mp4
 
-      # La voz la genera Piper línea por línea (español, gratis) y mix.py mide
-      # cada frase, genera los subtítulos con esos tiempos exactos y los quema
-      # en el video. Así los subtítulos coinciden con la voz de principio a fin.
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Voz medida + subtítulos quemados + mezcla
-        run: |
-          set -e
-          pip install --quiet piper-tts
-          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
-          curl -fsSL -o /tmp/voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
-          curl -fsSL -o /tmp/voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
-          sed -n '/^Un hombre vendió/,/^===/p' mi-short/LOCUCION.txt | grep -v '^===' > /tmp/locucion.txt
-          python3 mi-short/mix.py
-          ls -lh mi-short/out
-          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
-            -of default=nw=1 mi-short/out/short-con-voz.mp4
-
-      # El MP4 queda en el repositorio, en mi-short/out/, para verlo y descargarlo
-      # desde Files sin pasar por los artifacts.
-      - name: Guardar el MP4 en el repositorio
+      # Este trabajo solo sube FOTOGRAMAS. La voz, los subtítulos y el MP4
+      # final los monta el trabajo "unir", que se dispara solo cuando llegan
+      # fotogramas nuevos. Así nunca chocan dos trabajos escribiendo los
+      # mismos archivos (la vez anterior el rebase abortó y se perdió todo).
+      - name: Guardar los fotogramas en el repositorio
         if: always()
         run: |
-          mkdir -p mi-short/out
+          set -e
+          cp -r mi-short/out /tmp/out-nuevo
+          git fetch origin main
+          git reset --hard origin/main
+          rm -rf mi-short/out
+          cp -r /tmp/out-nuevo mi-short/out
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
-          git add -f mi-short/out
-          git commit -m 'Short de la Torre Eiffel: video, fotogramas y voz' || echo 'nada nuevo'
-          git pull --rebase || true
+          git add -f mi-short/out/short-frames mi-short/out/test-0.60s.png \
+            mi-short/out/test-2.60s.png mi-short/out/test-5.00s.png \
+            mi-short/out/test-7.40s.png mi-short/out/test-9.40s.png || true
+          git commit -m 'Fotogramas nuevos del short de la Torre Eiffel' || echo 'nada nuevo'
           git push || echo 'no se pudo empujar'
 
       - uses: actions/upload-artifact@v4
