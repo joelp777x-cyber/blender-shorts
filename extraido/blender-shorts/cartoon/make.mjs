@@ -133,7 +133,10 @@ if (outFile.endsWith('.mp4')) {
   const done = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, '%04d.png'), '-c:v', 'libx264', '-crf', '16',
     '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', outFile], {encoding: 'utf8'});
   if (done.error || done.status !== 0) { console.error('=== ffmpeg could not join the frames: run the skill\'s setup once ==='); await stop(1); }
-  await rm(dir, {recursive: true, force: true});
+  // La skill original borra aquí los fotogramas tras unir el MP4. Aquí NO:
+  // el pipeline de este repo los necesita (el trabajo "unir" los usa para
+  // montar el video con voz y subtítulos, y se guardan en el repositorio).
+  // await rm(dir, {recursive: true, force: true});
   console.log(`=== VIDEO ${outFile} | ${frames} frames (${(frames / fps).toFixed(1)} s) drawn in ${took.toFixed(1)} s ===`);
 } else {
   const times = atArg.split(',').map(Number).filter(n => !Number.isNaN(n));
