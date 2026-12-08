@@ -2,6 +2,7 @@
 // Guion: guiones/torre-eiffel-58s.md
 // Hecho real: París, 1925. Victor Lustig vendió la Torre Eiffel como chatarra y
 // volvió un mes después a venderla otra vez. Las caras y los gestos son inventados.
+// (tercer dibujo: con make.mjs arreglado, que ya no borra los fotogramas)
 // Cuatro escenarios en la misma escena, lejos unos de otros para que la cámara
 // nunca vea dos a la vez: el despacho/suite (x≈0), el exterior de París 1925
 // (x≈32), el tren de vapor (x≈-32) y la celda de Alcatraz (x≈64).
