@@ -5,8 +5,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mi-short/**'
-      - '.github/workflows/short.yml'
+      - 'mi-short/scene.js'
+      - 'mi-short/LOCUCION.txt'
 
 permissions:
   contents: write
@@ -26,6 +26,14 @@ jobs:
       - name: three.js para el dibujo
         working-directory: extraido/blender-shorts/web
         run: npm install --no-audit --no-fund --loglevel=error
+
+      # ffmpeg: fue lo que faltó en la ejecución anterior (los fotogramas se
+      # dibujaron, pero make.mjs no pudo unirlos en MP4 porque no existía).
+      - name: ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -1
 
       - name: Fotogramas de prueba (5 momentos)
         continue-on-error: true

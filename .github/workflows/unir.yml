@@ -1,0 +1,84 @@
+name: unir
+
+# Une los fotogramas que ya están dibujados en mi-short/out/short-frames/
+# con ffmpeg, genera la voz con Piper y mezcla. No redibuja nada.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/unir.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ffmpeg (fue lo que faltó la vez anterior)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Unir los fotogramas en el video
+        run: |
+          set -e
+          ls mi-short/out/short-frames | wc -l
+          ffmpeg -y -v error -framerate 30 -i mi-short/out/short-frames/%04d.png \
+            -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart \
+            mi-short/out/short.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
+            -of default=nw=1 mi-short/out/short.mp4
+
+      - name: Voz (Piper, español) ajustada a 56 s
+        run: |
+          set -e
+          pip install --quiet piper-tts
+          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
+          curl -fsSL -o voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
+          curl -fsSL -o voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
+          sed -n '/^Un hombre vendió/,/^===/p' mi-short/LOCUCION.txt | grep -v '^===' > locucion.txt
+          piper --model voz.onnx --output_file voz.wav < locucion.txt
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 voz.wav)
+          echo "voz cruda: $DUR s"
+          FF=$(python3 -c "print(f'{max(0.5, min(2.0, $DUR/56)):.4f}')")
+          echo "atempo: $FF"
+          ffmpeg -y -v error -i voz.wav -filter:a "atempo=$FF" -ar 44100 mi-short/out/voz.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 mi-short/out/voz.mp3
+
+      - name: Mezclar voz sobre el video
+        run: |
+          set -e
+          ffmpeg -y -v error -f lavfi -i "anoisesrc=color=pink:amplitude=0.012:duration=58" -ar 44100 /tmp/ambiente.wav
+          ffmpeg -y -v error -i mi-short/out/short.mp4 -i /tmp/ambiente.wav -i mi-short/out/voz.mp3 \
+            -filter_complex "[1:a]volume=0.35[amb];[amb][2:a]amix=inputs=2:duration=first:dropout_transition=0[a]" \
+            -map 0:v -map "[a]" -c:v copy -shortest mi-short/out/short-con-voz.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
+            -of default=nw=1 mi-short/out/short-con-voz.mp4
+
+      - name: Guardar los MP4 en el repositorio
+        if: always()
+        run: |
+          git config user.name 'FreeMilk'
+          git config user.email 'noreply@freemilk.app'
+          git add -f mi-short/out/short.mp4 mi-short/out/short-con-voz.mp4 mi-short/out/voz.mp3 2>/dev/null || true
+          git commit -m 'Short de la Torre Eiffel: MP4 unido y con voz' || echo 'nada nuevo'
+          git pull --rebase || true
+          git push || echo 'no se pudo empujar'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: short-torre-eiffel-unido-${{ github.run_number }}
+          path: |
+            mi-short/out/short.mp4
+            mi-short/out/short-con-voz.mp4
+          if-no-files-found: warn
