@@ -11,6 +11,11 @@ on:
       # este archivo se toca cuando los fotogramas ya están dibujados
       - 'onoda-short/lanzar-unir.txt'
       - 'onoda-short/out/short-frames/**'
+  # cada quince minutos: si los fotogramas del repositorio no son los que ya
+  # están montados, monta el MP4 solo. El empujón del dibujo usa el token de
+  # Actions, que no dispara otros workflows; así no hay que empujar nada a mano.
+  schedule:
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: write
@@ -21,6 +26,21 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      # se guarda en onoda-short/out/unido.txt el commit del último montaje:
+      # si los fotogramas son otros, hay que montar; si son los mismos, no
+      - name: ¿Hay que montar?
+        id: mirar
+        run: |
+          ULTIMO=$(git log -1 --format=%H -- onoda-short/out/short-frames)
+          HECHO=$(cat onoda-short/out/unido.txt 2>/dev/null || echo 'ninguno')
+          echo "fotogramas: $ULTIMO / montado: $HECHO"
+          echo "ultimo=$ULTIMO" >> "$GITHUB_OUTPUT"
+          if [ "$ULTIMO" = "$HECHO" ] && [ -f onoda-short/out/short-con-voz.mp4 ]; then
+            echo "montar=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "montar=si" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -38,6 +58,7 @@ jobs:
           ffmpeg -version | head -1
 
       - name: Unir los fotogramas en el video
+        if: steps.mirar.outputs.montar == 'si' || github.event_name == 'workflow_dispatch'
         run: |
           set -e
           ls onoda-short/out/short-frames | wc -l
@@ -48,6 +69,7 @@ jobs:
             -of default=nw=1 onoda-short/out/short.mp4
 
       - name: Voz medida + subtítulos quemados + mezcla
+        if: steps.mirar.outputs.montar == 'si' || github.event_name == 'workflow_dispatch'
         run: |
           set -e
           pip install --quiet piper-tts
@@ -64,15 +86,21 @@ jobs:
         if: always()
         run: |
           set -e
+          # los fotogramas no se tocan: si mientras tanto otro trabajo empujó
+          # unos nuevos, estos son los que valen
           cp -r onoda-short/out /tmp/out-nuevo
           git fetch origin "$GITHUB_REF_NAME"
           git reset --hard "origin/$GITHUB_REF_NAME"
-          rm -rf onoda-short/out
-          cp -r /tmp/out-nuevo onoda-short/out
+          mkdir -p onoda-short/out
+          cp /tmp/out-nuevo/short.mp4 /tmp/out-nuevo/short-con-voz.mp4 \
+             /tmp/out-nuevo/voz.mp3 /tmp/out-nuevo/subs.ass onoda-short/out/ 2>/dev/null || true
+          # con qué fotogramas se hizo este montaje: así el próximo paso
+          # programado sabe que no hay nada nuevo que montar
+          echo "${{ steps.mirar.outputs.ultimo }}" > onoda-short/out/unido.txt
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
           git add -f onoda-short/out/short.mp4 onoda-short/out/short-con-voz.mp4 \
-            onoda-short/out/voz.mp3 onoda-short/out/subs.ass || true
+            onoda-short/out/voz.mp3 onoda-short/out/subs.ass onoda-short/out/unido.txt || true
           git commit -m 'Short de Onoda: MP4 unido y con voz' || echo 'nada nuevo'
           git push || echo 'no se pudo empujar'
 
