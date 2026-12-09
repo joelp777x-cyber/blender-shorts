@@ -1,2 +1,0 @@
-Solo pruebas: con este archivo, el trabajo onoda-dibujar dibuja los cinco
-fotogramas de prueba y no el video entero. Se borra cuando el encuadre ya vale.

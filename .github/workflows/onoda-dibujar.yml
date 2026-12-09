@@ -10,6 +10,7 @@ on:
     paths:
       - 'onoda-short/scene.js'
       - 'onoda-short/LOCUCION.txt'
+      - 'onoda-short/pruebas.txt'
 
 permissions:
   contents: write
