@@ -1,0 +1,81 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,DejaVu Sans,76,&H00FFFFFF,&H000000FF,&H00141414,&H64000000,-1,0,0,0,100,100,0,0,1,7,1,2,80,80,560,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.05,0:00:00.52,Caption,,0,0,0,,Un hombre
+Dialogue: 0,0:00:00.55,0:00:01.03,Caption,,0,0,0,,vendió la
+Dialogue: 0,0:00:01.06,0:00:01.53,Caption,,0,0,0,,torre Eiffel.
+Dialogue: 0,0:00:01.56,0:00:02.04,Caption,,0,0,0,,Y no
+Dialogue: 0,0:00:02.07,0:00:02.54,Caption,,0,0,0,,era suya.
+Dialogue: 0,0:00:03.02,0:00:04.10,Caption,,0,0,0,,París, 1925.
+Dialogue: 0,0:00:04.13,0:00:05.21,Caption,,0,0,0,,Mantener la
+Dialogue: 0,0:00:05.24,0:00:06.33,Caption,,0,0,0,,torre costaba
+Dialogue: 0,0:00:06.36,0:00:07.44,Caption,,0,0,0,,una fortuna,
+Dialogue: 0,0:00:07.91,0:00:08.27,Caption,,0,0,0,,y corría
+Dialogue: 0,0:00:08.30,0:00:08.65,Caption,,0,0,0,,el rumor
+Dialogue: 0,0:00:08.68,0:00:09.03,Caption,,0,0,0,,de que
+Dialogue: 0,0:00:09.06,0:00:09.41,Caption,,0,0,0,,la iban
+Dialogue: 0,0:00:09.44,0:00:09.79,Caption,,0,0,0,,a demoler.
+Dialogue: 0,0:00:10.27,0:00:10.96,Caption,,0,0,0,,Victor Lustig
+Dialogue: 0,0:00:10.99,0:00:12.04,Caption,,0,0,0,,olió el negocio.
+Dialogue: 0,0:00:12.51,0:00:13.16,Caption,,0,0,0,,Se hizo
+Dialogue: 0,0:00:13.19,0:00:13.84,Caption,,0,0,0,,pasar por
+Dialogue: 0,0:00:13.87,0:00:14.85,Caption,,0,0,0,,director del ministerio.
+Dialogue: 0,0:00:15.33,0:00:15.96,Caption,,0,0,0,,Y mandó
+Dialogue: 0,0:00:15.99,0:00:16.61,Caption,,0,0,0,,cartas con
+Dialogue: 0,0:00:16.64,0:00:17.27,Caption,,0,0,0,,membretes falsos
+Dialogue: 0,0:00:17.30,0:00:18.26,Caption,,0,0,0,,a seis chatarreros.
+Dialogue: 0,0:00:18.74,0:00:19.11,Caption,,0,0,0,,Los citó
+Dialogue: 0,0:00:19.14,0:00:19.51,Caption,,0,0,0,,en un
+Dialogue: 0,0:00:19.54,0:00:20.12,Caption,,0,0,0,,hotel de lujo.
+Dialogue: 0,0:00:20.59,0:00:21.23,Caption,,0,0,0,,Les dijo:
+Dialogue: 0,0:00:21.26,0:00:21.89,Caption,,0,0,0,,el gobierno
+Dialogue: 0,0:00:21.92,0:00:22.89,Caption,,0,0,0,,subasta la torre.
+Dialogue: 0,0:00:23.36,0:00:24.44,Caption,,0,0,0,,Ganó André Poisson.
+Dialogue: 0,0:00:24.91,0:00:25.46,Caption,,0,0,0,,Pagó en
+Dialogue: 0,0:00:25.49,0:00:26.03,Caption,,0,0,0,,efectivo, y
+Dialogue: 0,0:00:26.06,0:00:26.61,Caption,,0,0,0,,un soborno
+Dialogue: 0,0:00:26.64,0:00:27.18,Caption,,0,0,0,,para cerrar
+Dialogue: 0,0:00:27.21,0:00:27.76,Caption,,0,0,0,,el trato.
+Dialogue: 0,0:00:28.23,0:00:28.84,Caption,,0,0,0,,Pero Poisson
+Dialogue: 0,0:00:28.87,0:00:29.80,Caption,,0,0,0,,empezó a sospechar.
+Dialogue: 0,0:00:30.27,0:00:30.77,Caption,,0,0,0,,Y Lustig
+Dialogue: 0,0:00:30.80,0:00:31.29,Caption,,0,0,0,,le dijo
+Dialogue: 0,0:00:31.32,0:00:31.82,Caption,,0,0,0,,que él
+Dialogue: 0,0:00:31.85,0:00:32.34,Caption,,0,0,0,,también había
+Dialogue: 0,0:00:32.37,0:00:33.13,Caption,,0,0,0,,sobornado. Y huyó.
+Dialogue: 0,0:00:33.60,0:00:34.28,Caption,,0,0,0,,Poisson no
+Dialogue: 0,0:00:34.31,0:00:34.98,Caption,,0,0,0,,lo denunció.
+Dialogue: 0,0:00:35.01,0:00:36.04,Caption,,0,0,0,,Le daba vergüenza.
+Dialogue: 0,0:00:36.52,0:00:37.19,Caption,,0,0,0,,Un mes
+Dialogue: 0,0:00:37.22,0:00:38.24,Caption,,0,0,0,,después, Lustig volvió.
+Dialogue: 0,0:00:38.71,0:00:39.14,Caption,,0,0,0,,Y vendió
+Dialogue: 0,0:00:39.17,0:00:39.61,Caption,,0,0,0,,la torre
+Dialogue: 0,0:00:39.64,0:00:40.07,Caption,,0,0,0,,otra vez.
+Dialogue: 0,0:00:40.54,0:00:41.12,Caption,,0,0,0,,Este sí
+Dialogue: 0,0:00:41.15,0:00:41.72,Caption,,0,0,0,,denunció. Pero
+Dialogue: 0,0:00:41.75,0:00:42.33,Caption,,0,0,0,,Lustig ya
+Dialogue: 0,0:00:42.36,0:00:43.24,Caption,,0,0,0,,estaba en América.
+Dialogue: 0,0:00:43.71,0:00:44.19,Caption,,0,0,0,,Nunca pagó
+Dialogue: 0,0:00:44.22,0:00:44.70,Caption,,0,0,0,,por la
+Dialogue: 0,0:00:44.73,0:00:45.20,Caption,,0,0,0,,torre. Ni
+Dialogue: 0,0:00:45.23,0:00:45.97,Caption,,0,0,0,,por la segunda.
+Dialogue: 0,0:00:46.44,0:00:47.50,Caption,,0,0,0,,En 1935
+Dialogue: 0,0:00:47.53,0:00:48.58,Caption,,0,0,0,,lo atraparon
+Dialogue: 0,0:00:48.61,0:00:50.21,Caption,,0,0,0,,por falsificar dinero.
+Dialogue: 0,0:00:50.68,0:00:51.71,Caption,,0,0,0,,Murió en Alcatraz.
+Dialogue: 0,0:00:52.19,0:00:52.56,Caption,,0,0,0,,Pero la
+Dialogue: 0,0:00:52.59,0:00:52.96,Caption,,0,0,0,,torre sigue
+Dialogue: 0,0:00:52.99,0:00:53.37,Caption,,0,0,0,,en pie.
+Dialogue: 0,0:00:53.84,0:00:54.38,Caption,,0,0,0,,Y alguien
+Dialogue: 0,0:00:54.41,0:00:54.95,Caption,,0,0,0,,podría venderla
+Dialogue: 0,0:00:54.98,0:00:55.52,Caption,,0,0,0,,otra vez.
