@@ -45,6 +45,12 @@ D = [d * atempo for d in crudo]
 sobrante = OBJ - sum(D)
 P = max(0.12, sobrante / (n - 1)) if n > 1 else 0.0
 
+# el silencio entre frases se genera aquí: antes se esperaba /tmp/sil.wav de
+# otra corrida y el ensamblado fallaba al no existir
+run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi',
+     '-i', 'anullsrc=channel_layout=mono:sample_rate=22050', '-t', f'{P:.4f}',
+     '/tmp/sil.wav'])
+
 empieza, s = [], 0.0
 for i in range(n):
     empiez = s
