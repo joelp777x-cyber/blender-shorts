@@ -57,7 +57,27 @@ jobs:
           node extraido/blender-shorts/cartoon/make.mjs onoda-short/scene.js onoda-short/out/short.mp4
           ls onoda-short/out/short-frames | wc -l
 
-      - name: Guardar los fotogramas en el repositorio
+      # la voz y los subtítulos se hacen aquí mismo: un empujón con el token de
+      # Actions no dispara otro workflow, así que esperar a "onoda-unir" no sirve
+      - uses: actions/setup-python@v5
+        if: hashFiles('onoda-short/pruebas.txt') == ''
+        with:
+          python-version: '3.11'
+
+      - name: Voz medida + subtítulos quemados + mezcla
+        if: hashFiles('onoda-short/pruebas.txt') == ''
+        run: |
+          set -e
+          pip install --quiet piper-tts
+          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
+          curl -fsSL -o /tmp/voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
+          curl -fsSL -o /tmp/voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
+          cp onoda-short/LOCUCION.txt /tmp/locucion.txt
+          python3 onoda-short/mix.py
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
+            -of default=nw=1 onoda-short/out/short-con-voz.mp4
+
+      - name: Guardar los fotogramas y el MP4 en el repositorio
         if: always()
         run: |
           set -e
@@ -69,9 +89,13 @@ jobs:
           mkdir -p onoda-short/out
           cp -r /tmp/out-nuevo/short-frames onoda-short/out/short-frames
           cp /tmp/out-nuevo/test-*.png onoda-short/out/ || true
+          cp /tmp/out-nuevo/short.mp4 /tmp/out-nuevo/short-con-voz.mp4 \
+             /tmp/out-nuevo/voz.mp3 /tmp/out-nuevo/subs.ass onoda-short/out/ 2>/dev/null || true
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
           git add -f onoda-short/out/short-frames onoda-short/out/test-*.png || true
+          git add -f onoda-short/out/short.mp4 onoda-short/out/short-con-voz.mp4 \
+            onoda-short/out/voz.mp3 onoda-short/out/subs.ass || true
           git commit -m 'Fotogramas nuevos del short de Onoda' || echo 'nada nuevo'
           git push || echo 'no se pudo empujar'
 
