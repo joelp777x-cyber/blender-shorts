@@ -2,7 +2,7 @@ name: unir
 
 # Une los fotogramas que ya están dibujados en mi-short/out/short-frames/
 # con ffmpeg, genera la voz con Piper y mezcla. No redibuja nada.
-# (lanzamiento 4 · make.mjs ya no borra los fotogramas tras unir el MP4)
+# (lanzamiento 5 · los 1.740 fotogramas ya están en el repositorio)
 on:
   workflow_dispatch:
   push:
