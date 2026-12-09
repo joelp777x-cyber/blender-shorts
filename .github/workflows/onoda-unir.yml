@@ -1,0 +1,86 @@
+name: onoda-unir
+
+# Une los fotogramas ya dibujados en onoda-short/out/short-frames/ con ffmpeg,
+# genera la voz con Piper, mide cada frase y quema los subtítulos.
+# No redibuja nada.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      # este archivo se toca cuando los fotogramas ya están dibujados
+      - 'onoda-short/lanzar-unir.txt'
+      - 'onoda-short/out/short-frames/**'
+
+permissions:
+  contents: write
+
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ffmpeg (espejo por HTTPS y reintentos; el de EC2 se cuelga)
+        run: |
+          sudo sed -i 's|http://[a-z0-9.-]*archive.ubuntu.com|https://archive.ubuntu.com|g; s|http://security.ubuntu.com|https://security.ubuntu.com|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true
+          for i in 1 2 3; do
+            sudo apt-get update -o Acquire::Retries=8 && break || sleep 20
+          done
+          for i in 1 2 3; do
+            sudo apt-get install -y --no-install-recommends ffmpeg && break || sleep 30
+          done
+          ffmpeg -version | head -1
+
+      - name: Unir los fotogramas en el video
+        run: |
+          set -e
+          ls onoda-short/out/short-frames | wc -l
+          ffmpeg -y -v error -framerate 30 -i onoda-short/out/short-frames/%04d.png \
+            -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart \
+            onoda-short/out/short.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
+            -of default=nw=1 onoda-short/out/short.mp4
+
+      - name: Voz medida + subtítulos quemados + mezcla
+        run: |
+          set -e
+          pip install --quiet piper-tts
+          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
+          curl -fsSL -o /tmp/voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
+          curl -fsSL -o /tmp/voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
+          cp onoda-short/LOCUCION.txt /tmp/locucion.txt
+          python3 onoda-short/mix.py
+          ls -lh onoda-short/out
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
+            -of default=nw=1 onoda-short/out/short-con-voz.mp4
+
+      - name: Guardar los MP4 en el repositorio
+        if: always()
+        run: |
+          set -e
+          cp -r onoda-short/out /tmp/out-nuevo
+          git fetch origin "$GITHUB_REF_NAME"
+          git reset --hard "origin/$GITHUB_REF_NAME"
+          rm -rf onoda-short/out
+          cp -r /tmp/out-nuevo onoda-short/out
+          git config user.name 'FreeMilk'
+          git config user.email 'noreply@freemilk.app'
+          git add -f onoda-short/out/short.mp4 onoda-short/out/short-con-voz.mp4 \
+            onoda-short/out/voz.mp3 onoda-short/out/subs.ass || true
+          git commit -m 'Short de Onoda: MP4 unido y con voz' || echo 'nada nuevo'
+          git push || echo 'no se pudo empujar'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onoda-short-${{ github.run_number }}
+          path: |
+            onoda-short/out/short.mp4
+            onoda-short/out/short-con-voz.mp4
+          if-no-files-found: warn
