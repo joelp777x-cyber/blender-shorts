@@ -29,7 +29,7 @@ add(new THREE.PlaneGeometry(26, 26), paint({map: sueloSelvaTex}), [0, 0, -4], [-
 
 const cieloSelva = tex(1024, 640, (g, w, h) => {
   const grd = g.createLinearGradient(0, 0, 0, h);
-  grd.addColorStop(0, '#82916a'); grd.addColorStop(0.55, '#a7b487'); grd.addColorStop(1, '#cdd0a6');
+  grd.addColorStop(0, '#66745a'); grd.addColorStop(0.55, '#8b9870'); grd.addColorStop(1, '#aeb389');
   g.fillStyle = grd; g.fillRect(0, 0, w, h);
   brush(g, w, h, '#c2cba2', 50, 60, 0.1);
 }, [2, 1]);
@@ -65,6 +65,12 @@ for (const [tx, tz, th, tw] of [[-7.5, -8, 4.6, 2.4], [-4.2, -10, 5.4, 2.8], [0.
 for (let i = 0; i < 15; i++) {
   const x = -13 + i * 1.85 + (rnd() - 0.5) * 0.9;
   boli(x, 3.2 + rnd() * 2.2, -12.4 - rnd() * 1.4, 1.5 + rnd() * 0.9, i % 3 ? hojaOscura : hoja, 0.7);
+}
+// una segunda fila más baja y más lejana: tapa el hueco claro que queda a la
+// altura de los ojos
+for (let i = 0; i < 13; i++) {
+  const x = -12.5 + i * 2.1 + (rnd() - 0.5) * 0.9;
+  boli(x, 1.5 + rnd() * 1.7, -13.2 - rnd() * 0.5, 1.5 + rnd() * 0.8, i % 2 ? hojaOscura : hoja, 0.85);
 }
 // helechos y matojos: manojos de bolitas bajas, a varias profundidades para
 // que la selva no parezca un escenario vacío
@@ -194,7 +200,7 @@ box(1.1, 1.7, 0.12, paint({color: '#6a4a34'}), [86.2, 0.85, -6.6], 0.02);
 for (let i = 0; i < 6; i++) box(0.1, 1.1, 0.1, paint({color: '#7a6448'}), [80.6 + i * 1.5, 0.55, -2.4], 0.02);
 for (let i = 0; i < 5; i++) box(1.5, 0.1, 0.1, paint({color: '#7a6448'}), [81.35 + i * 1.5, 0.85, -2.4], 0.02);
 // unos árboles al fondo, para que el pasto no llegue liso hasta el cielo
-arbol(80.4, -11.0, 4.4, 2.2); arbol(88.6, -11.6, 4.0, 2.0); arbol(84.2, -12.2, 5.0, 2.4);
+arbol(80.6, -11.6, 4.4, 2.2); arbol(88.4, -12.0, 4.0, 2.0); arbol(82.8, -13.0, 4.8, 2.3); arbol(87.2, -13.4, 4.6, 2.2);
 
 // ── la luz de cada escenario ───────────────────────────────────────────────
 scene.add(new THREE.HemisphereLight('#fff3df', '#6f6a54', 0.95));
