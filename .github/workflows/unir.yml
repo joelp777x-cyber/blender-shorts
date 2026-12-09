@@ -2,7 +2,7 @@ name: unir
 
 # Une los fotogramas que ya están dibujados en mi-short/out/short-frames/
 # con ffmpeg, genera la voz con Piper y mezcla. No redibuja nada.
-# (lanzamiento 6 · mix.py ya genera el silencio entre frases: /tmp/sil.wav)
+# (lanzamiento 7 · las duraciones se miden con ffprobe: atempo acelera)
 on:
   workflow_dispatch:
   push:

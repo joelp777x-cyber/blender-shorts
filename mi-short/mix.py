@@ -41,32 +41,33 @@ PAUSA = 0.38      # silencio entre frases, antes de ajustar la velocidad
 OBJ = 55.6        # dónde debe terminar la voz dentro de un video de 58 s
 T = sum(crudo) + PAUSA * (n - 1)
 atempo = max(0.5, min(2.0, T / OBJ))
-D = [d * atempo for d in crudo]
-sobrante = OBJ - sum(D)
-P = max(0.12, sobrante / (n - 1)) if n > 1 else 0.0
 
-# el silencio entre frases se genera aquí: antes se esperaba /tmp/sil.wav de
-# otra corrida y el ensamblado fallaba al no existir
+# la voz final: cada línea estirada y MEDIDA con ffprobe. atempo acelera, así
+# que la duración real es crudo/atempo y no crudo*atempo: multiplicando, los
+# subtítulos y el silencio se iban 6 s largos.
+# El filtro concat es más fiable que el concat demuxer, que cortó el final.
+piezas, D = [], []
+for i in range(n):
+    a = f'/tmp/lineas/{i + 1}_a.wav'
+    run(['ffmpeg', '-y', '-v', 'error', '-i', f'/tmp/lineas/{i + 1}.wav',
+         '-filter:a', f'atempo={atempo:.4f}', '-ar', '22050', '-ac', '1', a])
+    piezas.append(a)
+    D.append(dur(a))
+    if i < n - 1:
+        piezas.append('/tmp/sil.wav')
+
+# el silencio entre frases: reparte lo que sobra hasta los 55,6 s.
+# Se genera aquí: antes se esperaba /tmp/sil.wav de otra corrida y fallaba.
+P = max(0.12, (OBJ - sum(D)) / (n - 1)) if n > 1 else 0.0
 run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi',
      '-i', 'anullsrc=channel_layout=mono:sample_rate=22050', '-t', f'{P:.4f}',
      '/tmp/sil.wav'])
 
 empieza, s = [], 0.0
 for i in range(n):
-    empiez = s
-    empieza.append(empiez)
+    empieza.append(s)
     s += D[i] + P
 
-# la voz final: cada línea estirada, unidas con sus silencios por el filtro
-# concat (más fiable que el concat demuxer, que aquí cortó el final del audio)
-piezas = []
-for i in range(n):
-    a = f'/tmp/lineas/{i + 1}_a.wav'
-    run(['ffmpeg', '-y', '-v', 'error', '-i', f'/tmp/lineas/{i + 1}.wav',
-         '-filter:a', f'atempo={atempo:.4f}', '-ar', '22050', '-ac', '1', a])
-    piezas.append(a)
-    if i < n - 1:
-        piezas.append('/tmp/sil.wav')
 args = []
 for p in piezas:
     args += ['-i', p]
