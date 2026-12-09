@@ -1,6 +1,6 @@
-name: onoda-unir
+name: jpclips-unir
 
-# Une los fotogramas ya dibujados en onoda-short/out/short-frames/ con ffmpeg,
+# Une los fotogramas ya dibujados en JPClips/out/short-frames/ con ffmpeg,
 # genera la voz con Piper, mide cada frase y quema los subtítulos.
 # No redibuja nada.
 
@@ -9,8 +9,8 @@ on:
   push:
     paths:
       # este archivo se toca cuando los fotogramas ya están dibujados
-      - 'onoda-short/lanzar-unir.txt'
-      - 'onoda-short/out/short-frames/**'
+      - 'JPClips/lanzar-unir.txt'
+      - 'JPClips/out/short-frames/**'
   # cada quince minutos: si los fotogramas del repositorio no son los que ya
   # están montados, monta el MP4 solo. El empujón del dibujo usa el token de
   # Actions, que no dispara otros workflows; así no hay que empujar nada a mano.
@@ -27,16 +27,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # se guarda en onoda-short/out/unido.txt el commit del último montaje:
+      # se guarda en JPClips/out/unido.txt el commit del último montaje:
       # si los fotogramas son otros, hay que montar; si son los mismos, no
       - name: ¿Hay que montar?
         id: mirar
         run: |
-          ULTIMO=$(git log -1 --format=%H -- onoda-short/out/short-frames)
-          HECHO=$(cat onoda-short/out/unido.txt 2>/dev/null || echo 'ninguno')
+          ULTIMO=$(git log -1 --format=%H -- JPClips/out/short-frames)
+          HECHO=$(cat JPClips/out/unido.txt 2>/dev/null || echo 'ninguno')
           echo "fotogramas: $ULTIMO / montado: $HECHO"
           echo "ultimo=$ULTIMO" >> "$GITHUB_OUTPUT"
-          if [ "$ULTIMO" = "$HECHO" ] && [ -f onoda-short/out/short-con-voz.mp4 ]; then
+          if [ "$ULTIMO" = "$HECHO" ] && [ -f JPClips/out/short-con-voz.mp4 ]; then
             echo "montar=no" >> "$GITHUB_OUTPUT"
           else
             echo "montar=si" >> "$GITHUB_OUTPUT"
@@ -61,12 +61,12 @@ jobs:
         if: steps.mirar.outputs.montar == 'si' || github.event_name == 'workflow_dispatch'
         run: |
           set -e
-          ls onoda-short/out/short-frames | wc -l
-          ffmpeg -y -v error -framerate 30 -i onoda-short/out/short-frames/%04d.png \
+          ls JPClips/out/short-frames | wc -l
+          ffmpeg -y -v error -framerate 30 -i JPClips/out/short-frames/%04d.png \
             -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart \
-            onoda-short/out/short.mp4
+            JPClips/out/short.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration \
-            -of default=nw=1 onoda-short/out/short.mp4
+            -of default=nw=1 JPClips/out/short.mp4
 
       - name: Voz medida + subtítulos quemados + mezcla
         if: steps.mirar.outputs.montar == 'si' || github.event_name == 'workflow_dispatch'
@@ -76,11 +76,11 @@ jobs:
           BASE=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium
           curl -fsSL -o /tmp/voz.onnx "$BASE/es_ES-sharvard-medium.onnx"
           curl -fsSL -o /tmp/voz.onnx.json "$BASE/es_ES-sharvard-medium.onnx.json"
-          cp onoda-short/LOCUCION.txt /tmp/locucion.txt
-          python3 onoda-short/mix.py
-          ls -lh onoda-short/out
+          cp JPClips/LOCUCION.txt /tmp/locucion.txt
+          python3 JPClips/mix.py
+          ls -lh JPClips/out
           ffprobe -v error -show_entries stream=codec_name,width,height:format=duration \
-            -of default=nw=1 onoda-short/out/short-con-voz.mp4
+            -of default=nw=1 JPClips/out/short-con-voz.mp4
 
       - name: Guardar los MP4 en el repositorio
         if: always()
@@ -88,27 +88,27 @@ jobs:
           set -e
           # los fotogramas no se tocan: si mientras tanto otro trabajo empujó
           # unos nuevos, estos son los que valen
-          cp -r onoda-short/out /tmp/out-nuevo
+          cp -r JPClips/out /tmp/out-nuevo
           git fetch origin "$GITHUB_REF_NAME"
           git reset --hard "origin/$GITHUB_REF_NAME"
-          mkdir -p onoda-short/out
+          mkdir -p JPClips/out
           cp /tmp/out-nuevo/short.mp4 /tmp/out-nuevo/short-con-voz.mp4 \
-             /tmp/out-nuevo/voz.mp3 /tmp/out-nuevo/subs.ass onoda-short/out/ 2>/dev/null || true
+             /tmp/out-nuevo/voz.mp3 /tmp/out-nuevo/subs.ass JPClips/out/ 2>/dev/null || true
           # con qué fotogramas se hizo este montaje: así el próximo paso
           # programado sabe que no hay nada nuevo que montar
-          echo "${{ steps.mirar.outputs.ultimo }}" > onoda-short/out/unido.txt
+          echo "${{ steps.mirar.outputs.ultimo }}" > JPClips/out/unido.txt
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
-          git add -f onoda-short/out/short.mp4 onoda-short/out/short-con-voz.mp4 \
-            onoda-short/out/voz.mp3 onoda-short/out/subs.ass onoda-short/out/unido.txt || true
-          git commit -m 'Short de Onoda: MP4 unido y con voz' || echo 'nada nuevo'
+          git add -f JPClips/out/short.mp4 JPClips/out/short-con-voz.mp4 \
+            JPClips/out/voz.mp3 JPClips/out/subs.ass JPClips/out/unido.txt || true
+          git commit -m 'JPClips: el MP4 unido y con voz' || echo 'nada nuevo'
           git push || echo 'no se pudo empujar'
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: onoda-short-${{ github.run_number }}
+          name: jpclips-${{ github.run_number }}
           path: |
-            onoda-short/out/short.mp4
-            onoda-short/out/short-con-voz.mp4
+            JPClips/out/short.mp4
+            JPClips/out/short-con-voz.mp4
           if-no-files-found: warn

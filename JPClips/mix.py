@@ -8,9 +8,9 @@
 # Así los subtítulos coinciden con la voz en todo el video, sin retardo.
 #
 # Necesita antes: pip install piper-tts, el modelo en /tmp/voz.onnx,
-# la locución en /tmp/locucion.txt y onoda-short/out/short.mp4 ya renderizado.
-# Escribe: onoda-short/out/voz.mp3, onoda-short/out/subs.ass y
-# onoda-short/out/short-con-voz.mp4.
+# la locución en /tmp/locucion.txt y JPClips/out/short.mp4 ya renderizado.
+# Escribe: JPClips/out/voz.mp3, JPClips/out/subs.ass y
+# JPClips/out/short-con-voz.mp4.
 
 import os, subprocess, sys
 
@@ -80,7 +80,7 @@ fin_voz = empieza[-1] + D[-1]
 print(f'voz.wav: {dur("/tmp/voz.wav"):.2f} s (esperados {fin_voz:.2f})')
 if abs(dur('/tmp/voz.wav') - fin_voz) > 1.0:
     sys.exit('la voz no cuadra con los tiempos medidos: revisar el concat')
-run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/voz.wav', '-ar', '44100', 'onoda-short/out/voz.mp3'])
+run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/voz.wav', '-ar', '44100', 'JPClips/out/voz.mp3'])
 
 # subtítulos: bloques de 2 palabras; una línea de 3 palabras va entera
 def bloques(texto):
@@ -128,7 +128,7 @@ Style: Caption,DejaVu Sans,76,&H00FFFFFF,&H000000FF,&H00141414,&H64000000,-1,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 ''' + '\n'.join(lineas_ass) + '\n'
-with open('onoda-short/out/subs.ass', 'w', encoding='utf-8') as f:
+with open('JPClips/out/subs.ass', 'w', encoding='utf-8') as f:
     f.write(ass)
 
 # ambiente de selva muy bajo, debajo de la voz
@@ -137,12 +137,12 @@ run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', 'anoisesrc=color=pink:a
 
 # quemar los subtítulos en el video y mezclar: la voz se rellena hasta 40 s
 # para que el audio no corte el video, y el ambiente queda debajo
-run(['ffmpeg', '-y', '-v', 'error', '-i', 'onoda-short/out/short.mp4', '-i', 'onoda-short/out/voz.mp3',
+run(['ffmpeg', '-y', '-v', 'error', '-i', 'JPClips/out/short.mp4', '-i', 'JPClips/out/voz.mp3',
      '-i', '/tmp/amb.wav', '-filter_complex',
-     "[1:a]apad=whole_dur=40[v];[v][2:a]amix=inputs=2:duration=first:dropout_transition=0[a];[0:v]ass=onoda-short/out/subs.ass[v]",
+     "[1:a]apad=whole_dur=40[v];[v][2:a]amix=inputs=2:duration=first:dropout_transition=0[a];[0:v]ass=JPClips/out/subs.ass[v]",
      '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest',
-     'onoda-short/out/short-con-voz.mp4'])
+     'JPClips/out/short-con-voz.mp4'])
 
 print('=== TIEMPOS MEDIDOS (s de video → bloque de subtítulos) ===')
 for i, txt in enumerate(LINES):
