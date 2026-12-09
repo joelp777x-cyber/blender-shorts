@@ -152,12 +152,12 @@ const cielo = add(new THREE.PlaneGeometry(44, 26),
   new THREE.MeshBasicMaterial({map: cieloTex, toneMapped: false}), [32, 11.4, -24], [0, 0, 0], false);
 
 const torreTex = tex(720, 1150, (g, w, h) => {
-  g.fillStyle = '#e9c08b'; g.fillRect(0, 0, w, h);
-  brush(g, w, h, '#f0cd97', 50, 70, 0.12);
+  // sin fondo: la torre se dibuja sobre el cielo, no dentro de un marco
   torre(g, w, h * 0.94, '#6a4630', 10);
 }, [1, 1]);
 const torreBig = add(new THREE.PlaneGeometry(7.5, 12),
-  new THREE.MeshBasicMaterial({map: torreTex, toneMapped: false}), [32, 6, -16], [0, 0, 0], false);
+  new THREE.MeshBasicMaterial({map: torreTex, toneMapped: false, transparent: true}),
+  [32, 6, -16], [0, 0, 0], false);
 
 for (const [tx, tz] of [[26.5, -6], [38, -7], [29, -13], [36.5, -14]]) {
   box(0.5, 2.4, 0.5, paint({color: '#5d6b45'}), [tx, 1.2, tz], 0.02);
@@ -175,7 +175,8 @@ box(1.0, 0.75, 2.0, verde, [-32, 2.325, -7.2], 0.012);
 box(5.4, 0.16, 2.3, paint({color: '#31413a'}), [-32, 2.72, -7.2], 0.012);
 box(5.2, 0.5, 1.6, paint({color: '#33383c'}), [-32, 0.25, -7.2], 0.012);
 const luzTren = add(new THREE.PlaneGeometry(0.95, 0.85),
-  new THREE.MeshBasicMaterial({color: '#ffd9a0', toneMapped: false}), [-32, 1.4, -6.18], [0, 0, 0], false);
+  new THREE.MeshBasicMaterial({color: '#ffd9a0', toneMapped: false}), [-32, 1.4, -8.5], [0, 0, 0], false);
+// la luz va DETRÁS de Lustig: si está delante, la ventana tapa al personaje
 for (const [fx, fy, fw, fh] of [[-32, 0.94, 1.06, 0.07], [-32, 1.93, 1.06, 0.07], [-32.51, 1.43, 0.07, 1.06], [-31.49, 1.43, 0.07, 1.06]]) {
   box(fw, fh, 0.08, paint({color: '#2c3833'}), [fx, fy, -6.16], 0.006);
 }
@@ -200,7 +201,7 @@ add(new THREE.PlaneGeometry(18, 30), paint({map: muroTex}), [64, 0.004, -6], [-M
 box(18, 4.6, 0.4, paint({color: '#7c8084'}), [64, 2.3, -13], 0.012);
 box(1.9, 0.34, 0.85, paint({color: '#8a8e92'}), [63.0, 0.45, -10.8], 0.01);
 box(1.9, 0.1, 0.7, paint({color: '#5f6367'}), [63.0, 0.68, -10.8], 0.01);
-for (let i = 0; i < 6; i++) box(0.1, 3.6, 0.1, paint({color: '#3a3e43'}), [60.6 + i * 1.35, 1.8, -3.1], 0.006);
+for (let i = 0; i < 6; i++) box(0.1, 3.6, 0.1, paint({color: '#3a3e43'}), [61.28 + i * 1.35, 1.8, -3.1], 0.006);
 box(7.0, 0.14, 0.14, paint({color: '#3a3e43'}), [63.95, 3.62, -3.1], 0.006);
 const frioCelda = new THREE.PointLight('#cfe0ff', 0.55, 12, 2);
 frioCelda.position.set(64, 3.9, -8);
@@ -388,11 +389,11 @@ L.play({
        act(vendedor, {face: 'smirk', tilt: 9, lean: 1,
                       armL: -38 - 32 * smooth(at(t, 30.3, 31.1))});
      }},
-    // 13 · 32.7-33.9 · TREN: y huyó
+    // 13 · 32.7-33.9 · TREN: y huyó (de frente, para que se le vea en la ventanilla)
     {from: 32.7, to: 33.9, zoom: {start: 1.15, punches: [[32.8, 0.2]]}, focusOn: () => [-32, 1.4, -7.0],
      camera(t, k) {
-       camera.position.set(...mix([-33.7, 1.95, -3.2], [-33.3, 1.9, -4.0], smooth(k)));
-       camera.lookAt(-32, 1.35, -6.7);
+       camera.position.set(...mix([-32.8, 1.95, -0.9], [-32.5, 1.88, -1.6], smooth(k)));
+       camera.lookAt(-32, 1.3, -7.2);
        L.face(fuga);
        act(fuga, {face: 'smirk', tilt: 3, lean: 2});
      }},
@@ -496,7 +497,8 @@ L.play({
     sol.intensity = 1.2 - 0.72 * noche;
     frio.intensity = 0.32 + 0.1 * noche;
     ventana.material.color.setRGB(1.06 - 0.06 * noche, 1.06 - 0.22 * noche, 1.06 - 0.52 * noche);
-    cielo.material.color.setRGB(1 - 0.25 * noche, 1 - 0.3 * noche, 1 - 0.38 * noche);
-    torreBig.material.color.setRGB(1 - 0.3 * noche, 1 - 0.33 * noche, 1 - 0.38 * noche);
+    cielo.material.color.setRGB(1 - 0.48 * noche, 1 - 0.52 * noche, 1 - 0.6 * noche);
+    // la torre se queda encendida: al anochecer sube de brillo en vez de apagarse
+    torreBig.material.color.setRGB(1 + 1.0 * noche, 1 + 0.55 * noche, 1 + 0.15 * noche);
   },
 });

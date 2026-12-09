@@ -64,8 +64,12 @@ jobs:
           cp -r mi-short/out /tmp/out-nuevo
           git fetch origin main
           git reset --hard origin/main
-          rm -rf mi-short/out
-          cp -r /tmp/out-nuevo mi-short/out
+          # se reemplazan SOLO los fotogramas: los MP4 que ya estén en el
+          # repositorio no se tocan (antes se borraban y había que rehacerlos)
+          rm -rf mi-short/out/short-frames
+          mkdir -p mi-short/out
+          cp -r /tmp/out-nuevo/short-frames mi-short/out/short-frames
+          cp /tmp/out-nuevo/test-*.png mi-short/out/ || true
           git config user.name 'FreeMilk'
           git config user.email 'noreply@freemilk.app'
           git add -f mi-short/out/short-frames mi-short/out/test-0.60s.png \
