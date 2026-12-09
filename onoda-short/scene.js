@@ -398,8 +398,8 @@ L.play({
     // 14 · 36.0-38.0 · BRASIL: la granja y el atardecer
     {from: 36.0, to: 38.0, zoom: {start: 1.0, punches: [[36.1, 0.18], [37.2, 0.1]]}, focusOn: () => [85.4, 1.2, -1.5],
      camera(t, k) {
-       camera.position.set(...mix([83.4, 1.6, 2.2], [83.85, 1.62, 1.7], smooth(k)));
-       camera.lookAt(85.4, 1.4, -1.5);
+       camera.position.set(...mix([82.9, 1.92, 3.2], [83.3, 1.95, 2.8], smooth(k)));
+       camera.lookAt(85.4, 1.45, -1.5);
        L.face(onodaViejo);
        act(onodaViejo, {face: 'tired', lean: 2, tilt: 3});
      }},
