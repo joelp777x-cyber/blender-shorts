@@ -199,8 +199,12 @@ box(5.6, 0.3, 4.1, paint({color: '#8a5a44'}), [87, 2.75, -8.4], 0.05);
 box(1.1, 1.7, 0.12, paint({color: '#6a4a34'}), [86.2, 0.85, -6.6], 0.02);
 for (let i = 0; i < 6; i++) box(0.1, 1.1, 0.1, paint({color: '#7a6448'}), [80.6 + i * 1.5, 0.55, -2.4], 0.02);
 for (let i = 0; i < 5; i++) box(1.5, 0.1, 0.1, paint({color: '#7a6448'}), [81.35 + i * 1.5, 0.85, -2.4], 0.02);
-// unos árboles al fondo, para que el pasto no llegue liso hasta el cielo
-arbol(80.6, -11.6, 4.4, 2.2); arbol(88.4, -12.0, 4.0, 2.0); arbol(82.8, -13.0, 4.8, 2.3); arbol(87.2, -13.4, 4.6, 2.2);
+// el linde del fondo: una franja de matas lejanas, para que el pasto no corte
+// contra el cielo en línea recta
+for (let i = 0; i < 10; i++) {
+  boli(80.2 + i * 1.15, 0.85 + rnd() * 0.5, -13.0 - rnd() * 0.6, 1.1 + rnd() * 0.5,
+    i % 2 ? hojaOscura : hoja, 0.8);
+}
 
 // ── la luz de cada escenario ───────────────────────────────────────────────
 scene.add(new THREE.HemisphereLight('#fff3df', '#6f6a54', 0.95));
