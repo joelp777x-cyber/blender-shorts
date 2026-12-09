@@ -13,10 +13,10 @@
 import {makeLook} from '/cartoon/look.js';
 
 const L = makeLook({
-  bg: '#c9c39a', fog: '#b9c4a0', fogDensity: 0.006, exposure: 0.95,
+  bg: '#9aa684', fog: '#8e9a78', fogDensity: 0.008, exposure: 0.98,
   bloom: [0.24, 0.45, 0.95], blur: 5.5, focus: 3.0, fov: 50, lineWidth: 2.6, seed: 11,
 });
-const {THREE, scene, camera, tex, line, brush, paint, add, box, at, mix, smooth} = L;
+const {THREE, scene, camera, tex, line, brush, paint, add, box, rnd, at, mix, smooth} = L;
 
 // ── la selva de Lubang (x≈0) ──────────────────────────────────────────────
 const sueloSelvaTex = tex(1024, 1024, (g, w, h) => {
@@ -29,34 +29,55 @@ add(new THREE.PlaneGeometry(26, 26), paint({map: sueloSelvaTex}), [0, 0, -4], [-
 
 const cieloSelva = tex(1024, 640, (g, w, h) => {
   const grd = g.createLinearGradient(0, 0, 0, h);
-  grd.addColorStop(0, '#a8b98c'); grd.addColorStop(0.6, '#c3c99b'); grd.addColorStop(1, '#d6d3a6');
+  grd.addColorStop(0, '#82916a'); grd.addColorStop(0.55, '#a7b487'); grd.addColorStop(1, '#cdd0a6');
   g.fillStyle = grd; g.fillRect(0, 0, w, h);
-  brush(g, w, h, '#cfd6ae', 60, 90, 0.14);
+  brush(g, w, h, '#c2cba2', 50, 60, 0.1);
 }, [2, 1]);
 add(new THREE.PlaneGeometry(30, 16), new THREE.MeshBasicMaterial({map: cieloSelva, toneMapped: false}),
   [0, 8, -14], [0, 0, 0], false);
 
-// árboles: tronco y copa, cada uno distinto de tamaño
-const copa = paint({color: '#31432a'});
-const tronco = paint({color: '#4a3527'});
-for (const [tx, tz, th, tw] of [[-7.5, -8, 4.6, 3.4], [-4.2, -10, 5.4, 3.8], [0.6, -9.4, 4.2, 3.2],
-  [4.4, -8.6, 5.0, 3.6], [7.6, -10, 4.4, 3.0], [-9.4, -4.6, 3.6, 2.6], [9.2, -4.2, 3.8, 2.8]]) {
-  box(0.34, th, 0.34, tronco, [tx, th / 2, tz], 0.02);
-  box(tw, tw * 0.62, tw, copa, [tx, th + tw * 0.24, tz], 0.08);
+// árboles: el tronco redondo y la copa de varias bolitas aplastadas, para que
+// nada de la selva sea una caja
+const hoja = paint({color: '#2f4227', flatShading: true});
+const hojaOscura = paint({color: '#22301d', flatShading: true});
+const hojaClara = paint({color: '#405530', flatShading: true});
+const tronco = paint({color: '#4a3527', flatShading: true});
+const boli = (x, y, z, r, mat, chata = 0.78) => {
+  const m = add(new THREE.IcosahedronGeometry(r, 1), mat, [x, y, z]);
+  m.scale.y = chata;
+  m.rotation.set(rnd() * 0.4, rnd() * 3.14, rnd() * 0.4);
+  return m;
+};
+function arbol(x, z, alto, radio) {
+  const t = add(new THREE.CylinderGeometry(radio * 0.08, radio * 0.15, alto, 9), tronco,
+    [x, alto / 2, z], [0, 0, (rnd() - 0.5) * 0.12]);
+  t.castShadow = true;
+  for (const [dx, dy, dz, r, mat] of [[0, 0.04, 0, 1, hoja], [-0.5, -0.24, 0.24, 0.62, hojaOscura],
+    [0.48, -0.18, -0.2, 0.7, hoja], [0.06, 0.38, 0.06, 0.56, hojaClara], [-0.14, -0.42, -0.3, 0.5, hojaOscura]]) {
+    boli(x + dx * radio, alto + radio * 0.1 + dy * radio, z + dz * radio, radio * r, mat, 0.72);
+  }
 }
-// helechos y matojos del suelo, a varias profundidades para que la selva no
-// parezca un escenario vacío
-const matojo = ['#2f3d26', '#3d4a2c', '#47552f', '#2a3522'];
+for (const [tx, tz, th, tw] of [[-7.5, -8, 4.6, 2.4], [-4.2, -10, 5.4, 2.8], [0.6, -9.4, 4.2, 2.3],
+  [4.4, -8.6, 5.0, 2.6], [7.6, -10, 4.4, 2.2], [-9.4, -4.6, 3.6, 1.9], [9.2, -4.2, 3.8, 2.0]]) {
+  arbol(tx, tz, th, tw);
+}
+// el fondo: una pared de copas lejanas, para que arriba no quede el cielo liso
+for (let i = 0; i < 15; i++) {
+  const x = -13 + i * 1.85 + (rnd() - 0.5) * 0.9;
+  boli(x, 3.2 + rnd() * 2.2, -12.4 - rnd() * 1.4, 1.5 + rnd() * 0.9, i % 3 ? hojaOscura : hoja, 0.7);
+}
+// helechos y matojos: manojos de bolitas bajas, a varias profundidades para
+// que la selva no parezca un escenario vacío
+const matojo = [hoja, hojaOscura, hojaClara, hoja];
 for (const [fx, fz, fs, mi] of [[-2.6, -2.2, 0.9, 0], [2.4, -1.8, 0.8, 1], [-5.4, -3.4, 1.1, 2],
   [5.8, -3.0, 0.9, 3], [1.0, -4.6, 1.0, 0], [-1.4, -6.0, 0.8, 1], [-3.8, -1.2, 1.2, 2],
   [3.6, -5.4, 1.1, 3], [-6.8, -6.4, 1.3, 0], [7.2, -6.8, 1.2, 1], [0.2, -7.4, 0.9, 2],
   [-4.6, -7.8, 1.0, 3]]) {
-  box(fs, fs * 0.5, fs, paint({color: matojo[mi]}), [fx, fs * 0.25, fz], 0.05);
+  boli(fx, fs * 0.42, fz, fs * 0.62, matojo[mi], 0.66);
+  boli(fx + fs * 0.44, fs * 0.3, fz - fs * 0.3, fs * 0.42, matojo[mi], 0.6);
 }
-// dos hojas grandes en primer plano, a los lados del cuadro: dan profundidad
-for (const [hx, hz, hs] of [[-2.9, 1.6, 1.5], [2.9, 1.4, 1.3]]) {
-  box(hs, hs * 1.1, 0.12, paint({color: '#26331f'}), [hx, hs * 0.55, hz], 0.06, [0, 0, hx < 0 ? 0.22 : -0.22]);
-}
+// una mata grande, fuera de foco, en la esquina: da profundidad al plano
+boli(-2.7, 1.05, 1.5, 1.15, hojaOscura, 0.62);
 
 // lluvia y niebla de la isla
 const lluvia = L.rain({count: 420, from: [-9, 0.3, -8], to: [9, 7, 1], length: 0.5, speed: 13,
@@ -159,9 +180,9 @@ add(new THREE.PlaneGeometry(26, 26), paint({map: sueloPastoTex}), [84, 0, -4], [
 
 const cieloBrasil = tex(1024, 600, (g, w, h) => {
   const grd = g.createLinearGradient(0, 0, 0, h);
-  grd.addColorStop(0, '#f6b98a'); grd.addColorStop(0.55, '#efa279'); grd.addColorStop(1, '#d98a6a');
+  grd.addColorStop(0, '#f0ae80'); grd.addColorStop(0.55, '#e79c76'); grd.addColorStop(1, '#d4876a');
   g.fillStyle = grd; g.fillRect(0, 0, w, h);
-  brush(g, w, h, '#ffcf9c', 50, 80, 0.14);
+  brush(g, w, h, '#ffcf9c', 40, 40, 0.07);
 }, [2, 1]);
 add(new THREE.PlaneGeometry(28, 15), new THREE.MeshBasicMaterial({map: cieloBrasil, toneMapped: false}),
   [84, 7.5, -13], [0, 0, 0], false);
@@ -172,6 +193,8 @@ box(5.6, 0.3, 4.1, paint({color: '#8a5a44'}), [87, 2.75, -8.4], 0.05);
 box(1.1, 1.7, 0.12, paint({color: '#6a4a34'}), [86.2, 0.85, -6.6], 0.02);
 for (let i = 0; i < 6; i++) box(0.1, 1.1, 0.1, paint({color: '#7a6448'}), [80.6 + i * 1.5, 0.55, -2.4], 0.02);
 for (let i = 0; i < 5; i++) box(1.5, 0.1, 0.1, paint({color: '#7a6448'}), [81.35 + i * 1.5, 0.85, -2.4], 0.02);
+// unos árboles al fondo, para que el pasto no llegue liso hasta el cielo
+arbol(80.4, -11.0, 4.4, 2.2); arbol(88.6, -11.6, 4.0, 2.0); arbol(84.2, -12.2, 5.0, 2.4);
 
 // ── la luz de cada escenario ───────────────────────────────────────────────
 scene.add(new THREE.HemisphereLight('#fff3df', '#6f6a54', 0.95));
@@ -219,7 +242,7 @@ const joven1974 = L.person({
 const onodaViejo = L.person({
   seed: 5, hat: false, hair: '#b9b2a8', top: '#7a7460', topShade: '#5f5a4a',
   apron: null, buttons: true, face: 'tired', holding: 'none',
-}, [85.4, 0, -3.4], 1.66, 0.24);
+}, [85.4, 0, -1.5], 1.7, 0.24);
 const silueta = L.person({
   seed: 40, hat: false, hair: '#20180f', top: '#31302a', topShade: '#232320',
   apron: null, buttons: false, face: 'down', holding: 'none',
@@ -251,8 +274,8 @@ L.play({
     // 1 · 0-2.6 · SELVA: plano general, lluvia, Onoda solo
     {from: 0, to: 2.6, zoom: {start: 1.0, punches: [[0.05, 0.2], [1.8, 0.1]]}, focusOn: () => [0.4, 1.2, -3.2],
      camera(t, k) {
-       camera.position.set(...mix([2.0, 1.72, 2.6], [1.85, 1.75, 2.2], smooth(k)));
-       camera.lookAt(0.3, 1.35, -3.0);
+       camera.position.set(...mix([1.65, 1.62, 1.3], [1.5, 1.64, 1.05], smooth(k)));
+       camera.lookAt(0.35, 1.3, -3.05);
        L.face(onoda); L.face(silueta);
        act(onoda, {face: 'down', lean: 2, tilt: 2});
        act(silueta, {face: 'down'});
@@ -293,8 +316,8 @@ L.play({
     // 6 · 13.4-16.4 · SELVA: pasan los años, sigue ahí
     {from: 13.4, to: 16.4, zoom: {start: 1.0, punches: [[13.5, -0.16, 0.6], [15.0, 0.12]]}, focusOn: () => [0.4, 1.4, -3.2],
      camera(t, k) {
-       camera.position.set(...mix([3.2, 2.2, 5.0], [2.7, 2.15, 4.4], smooth(k)));
-       camera.lookAt(0.3, 1.6, -3.4);
+       camera.position.set(...mix([2.6, 1.95, 2.9], [2.2, 1.98, 2.5], smooth(k)));
+       camera.lookAt(0.3, 1.52, -3.35);
        L.face(onoda);
        act(onoda, {face: 'tired', lean: 3, tilt: 4});
      }},
@@ -363,18 +386,18 @@ L.play({
        act(joven1974, {face: 'happy', lean: 2, tilt: 2});
      }},
     // 14 · 36.0-38.0 · BRASIL: la granja y el atardecer
-    {from: 36.0, to: 38.0, zoom: {start: 1.0, punches: [[36.1, 0.18], [37.2, 0.1]]}, focusOn: () => [85.4, 1.2, -3.4],
+    {from: 36.0, to: 38.0, zoom: {start: 1.0, punches: [[36.1, 0.18], [37.2, 0.1]]}, focusOn: () => [85.4, 1.2, -1.5],
      camera(t, k) {
-       camera.position.set(...mix([82.0, 2.1, 3.6], [82.6, 2.15, 3.0], smooth(k)));
-       camera.lookAt(85.4, 1.6, -5.2);
+       camera.position.set(...mix([83.4, 1.6, 2.2], [83.85, 1.62, 1.7], smooth(k)));
+       camera.lookAt(85.4, 1.4, -1.5);
        L.face(onodaViejo);
        act(onodaViejo, {face: 'tired', lean: 2, tilt: 3});
      }},
     // 15 · 38.0-40.0 · SELVA otra vez: cierra el bucle
     {from: 38.0, to: 40.0, zoom: {start: 1.0, punches: [[38.1, 0.14]], creep: 0.18}, focusOn: () => [0.4, 1.4, -3.2],
      camera(t, k) {
-       camera.position.set(...mix([2.5, 2.0, 4.2], [3.1, 2.1, 4.9], smooth(k)));
-       camera.lookAt(0.2, 1.6, -3.4);
+       camera.position.set(...mix([2.1, 1.85, 2.7], [2.7, 1.9, 3.3], smooth(k)));
+       camera.lookAt(0.25, 1.5, -3.35);
        L.face(onoda);
        act(onoda, {face: 'down', lean: 2, tilt: 2});
      }},
