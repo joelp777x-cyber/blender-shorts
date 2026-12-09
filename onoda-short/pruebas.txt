@@ -1,2 +1,0 @@
-Con este archivo el dibujo solo saca las fotos de prueba (5 momentos).
-Se borra para dibujar los 1.200 fotogramas del short entero.
