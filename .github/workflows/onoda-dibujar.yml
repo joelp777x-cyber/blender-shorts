@@ -49,6 +49,9 @@ jobs:
           ls -l onoda-short/out || true
 
       - name: El video completo (deja los fotogramas)
+        # con onoda-short/pruebas.txt solo se dibujan las pruebas, para mirar
+        # el encuadre sin esperar la hora del video entero
+        if: hashFiles('onoda-short/pruebas.txt') == ''
         run: |
           node extraido/blender-shorts/cartoon/make.mjs onoda-short/scene.js onoda-short/out/short.mp4
           ls onoda-short/out/short-frames | wc -l

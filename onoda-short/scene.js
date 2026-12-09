@@ -44,10 +44,18 @@ for (const [tx, tz, th, tw] of [[-7.5, -8, 4.6, 3.4], [-4.2, -10, 5.4, 3.8], [0.
   box(0.34, th, 0.34, tronco, [tx, th / 2, tz], 0.02);
   box(tw, tw * 0.62, tw, copa, [tx, th + tw * 0.24, tz], 0.08);
 }
-// helechos y matojos del suelo
-for (const [fx, fz, fs] of [[-2.6, -2.2, 0.9], [2.4, -1.8, 0.8], [-5.4, -3.4, 1.1], [5.8, -3.0, 0.9],
-  [1.0, -4.6, 1.0], [-1.4, -6.0, 0.8]]) {
-  box(fs, fs * 0.5, fs, paint({color: '#3d4a2c'}), [fx, fs * 0.25, fz], 0.05);
+// helechos y matojos del suelo, a varias profundidades para que la selva no
+// parezca un escenario vacío
+const matojo = ['#2f3d26', '#3d4a2c', '#47552f', '#2a3522'];
+for (const [fx, fz, fs, mi] of [[-2.6, -2.2, 0.9, 0], [2.4, -1.8, 0.8, 1], [-5.4, -3.4, 1.1, 2],
+  [5.8, -3.0, 0.9, 3], [1.0, -4.6, 1.0, 0], [-1.4, -6.0, 0.8, 1], [-3.8, -1.2, 1.2, 2],
+  [3.6, -5.4, 1.1, 3], [-6.8, -6.4, 1.3, 0], [7.2, -6.8, 1.2, 1], [0.2, -7.4, 0.9, 2],
+  [-4.6, -7.8, 1.0, 3]]) {
+  box(fs, fs * 0.5, fs, paint({color: matojo[mi]}), [fx, fs * 0.25, fz], 0.05);
+}
+// dos hojas grandes en primer plano, a los lados del cuadro: dan profundidad
+for (const [hx, hz, hs] of [[-2.9, 1.6, 1.5], [2.9, 1.4, 1.3]]) {
+  box(hs, hs * 1.1, 0.12, paint({color: '#26331f'}), [hx, hs * 0.55, hz], 0.06, [0, 0, hx < 0 ? 0.22 : -0.22]);
 }
 
 // lluvia y niebla de la isla
@@ -181,22 +189,22 @@ scene.add(frioSelva);
 
 // ── la gente ──────────────────────────────────────────────────────────────
 const onoda = L.person({
-  seed: 5, hat: true, hair: '#241a14', top: '#6f6a48', topShade: '#55513a',
+  seed: 5, hat: false, hair: '#241a14', top: '#6f6a48', topShade: '#55513a',
   apron: null, buttons: true, zip: false, collar: '#8a8462',
   face: 'down', holding: 'none',
 }, [0.4, 0, -3.2], 1.7, 0.26);
 const onoda1974 = L.person({
-  seed: 5, hat: true, hair: '#5c5148', top: '#6f6a48', topShade: '#55513a',
+  seed: 5, hat: false, hair: '#5c5148', top: '#6f6a48', topShade: '#55513a',
   apron: null, buttons: true, zip: false, collar: '#8a8462',
   face: 'tired', holding: 'none',
 }, [42.6, 0, -3.0], 1.68, 0.26);
 const comandante = L.person({
-  seed: 12, hat: true, hair: '#241a14', top: '#4a5340', topShade: '#38402f',
+  seed: 12, hat: false, hair: '#241a14', top: '#4a5340', topShade: '#38402f',
   apron: null, buttons: true, tie: '#3a3a34', collar: '#e8e0c8',
   face: 'down', holding: 'none',
 }, [-43.2, 0, -3.8], 1.74, 0.26);
 const explorador = L.person({
-  seed: 18, hat: true, hair: '#3a2c22', top: '#b06a3a', topShade: '#8a4f2a',
+  seed: 18, hat: false, hair: '#3a2c22', top: '#b06a3a', topShade: '#8a4f2a',
   apron: null, buttons: false, zip: true, collar: '#e2d8bc',
   face: 'happy', holding: 'none',
 }, [2.6, 0, -3.6], 1.74, 0.26);
@@ -209,7 +217,7 @@ const joven1974 = L.person({
   apron: null, buttons: false, zip: true, face: 'happy', holding: 'none',
 }, [44.6, 0, -4.4], 1.72, 0.22);
 const onodaViejo = L.person({
-  seed: 5, hat: true, hair: '#b9b2a8', top: '#7a7460', topShade: '#5f5a4a',
+  seed: 5, hat: false, hair: '#b9b2a8', top: '#7a7460', topShade: '#5f5a4a',
   apron: null, buttons: true, face: 'tired', holding: 'none',
 }, [85.4, 0, -3.4], 1.66, 0.24);
 const silueta = L.person({
@@ -243,8 +251,8 @@ L.play({
     // 1 · 0-2.6 · SELVA: plano general, lluvia, Onoda solo
     {from: 0, to: 2.6, zoom: {start: 1.0, punches: [[0.05, 0.2], [1.8, 0.1]]}, focusOn: () => [0.4, 1.2, -3.2],
      camera(t, k) {
-       camera.position.set(...mix([2.8, 1.9, 4.4], [2.4, 2.0, 3.9], smooth(k)));
-       camera.lookAt(0.2, 1.5, -3.4);
+       camera.position.set(...mix([2.0, 1.72, 2.6], [1.85, 1.75, 2.2], smooth(k)));
+       camera.lookAt(0.3, 1.35, -3.0);
        L.face(onoda); L.face(silueta);
        act(onoda, {face: 'down', lean: 2, tilt: 2});
        act(silueta, {face: 'down'});
@@ -252,8 +260,8 @@ L.play({
     // 2 · 2.6-5.2 · SELVA: su cara, la lluvia
     {from: 2.6, to: 5.2, zoom: {start: 1.35, punches: [[2.7, 0.2], [4.2, 0.12]]}, focusOn: () => [0.4, 1.12, -3.2],
      camera(t, k) {
-       camera.position.set(...mix([1.0, 1.35, 0.4], [0.86, 1.3, 0.2], smooth(k)));
-       camera.lookAt(0.4, 1.12, -3.2);
+       camera.position.set(...mix([0.95, 1.30, -0.4], [0.86, 1.26, -0.7], smooth(k)));
+       camera.lookAt(0.4, 1.15, -3.2);
        L.face(onoda);
        act(onoda, {face: 'down', tilt: 3, lean: 1, blink: t > 4.1 && t < 4.18});
      }},
@@ -357,8 +365,8 @@ L.play({
     // 14 · 36.0-38.0 · BRASIL: la granja y el atardecer
     {from: 36.0, to: 38.0, zoom: {start: 1.0, punches: [[36.1, 0.18], [37.2, 0.1]]}, focusOn: () => [85.4, 1.2, -3.4],
      camera(t, k) {
-       camera.position.set(...mix([83.0, 1.8, 1.4], [83.5, 1.85, 0.8], smooth(k)));
-       camera.lookAt(85.2, 1.4, -4.0);
+       camera.position.set(...mix([82.0, 2.1, 3.6], [82.6, 2.15, 3.0], smooth(k)));
+       camera.lookAt(85.4, 1.6, -5.2);
        L.face(onodaViejo);
        act(onodaViejo, {face: 'tired', lean: 2, tilt: 3});
      }},
