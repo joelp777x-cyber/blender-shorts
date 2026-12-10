@@ -11,64 +11,64 @@ Style: Caption,DejaVu Sans,76,&H00FFFFFF,&H000000FF,&H00141414,&H64000000,-1,0,0
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.05,0:00:00.88,Caption,,0,0,0,,En 1945,
-Dialogue: 0,0:00:00.91,0:00:02.16,Caption,,0,0,0,,Japón se rindió.
-Dialogue: 0,0:00:02.55,0:00:02.87,Caption,,0,0,0,,Pero un
-Dialogue: 0,0:00:02.90,0:00:03.23,Caption,,0,0,0,,soldado no
-Dialogue: 0,0:00:03.26,0:00:03.58,Caption,,0,0,0,,se enteró.
-Dialogue: 0,0:00:03.97,0:00:04.35,Caption,,0,0,0,,Hiroo Onoda,
-Dialogue: 0,0:00:04.38,0:00:04.77,Caption,,0,0,0,,en una
-Dialogue: 0,0:00:04.80,0:00:05.39,Caption,,0,0,0,,isla de Filipinas.
-Dialogue: 0,0:00:05.77,0:00:06.19,Caption,,0,0,0,,Su orden
-Dialogue: 0,0:00:06.22,0:00:06.63,Caption,,0,0,0,,fue una
-Dialogue: 0,0:00:06.66,0:00:07.29,Caption,,0,0,0,,sola: nunca rendirse.
-Dialogue: 0,0:00:07.68,0:00:08.16,Caption,,0,0,0,,Le tiraron
-Dialogue: 0,0:00:08.19,0:00:08.67,Caption,,0,0,0,,panfletos: la
-Dialogue: 0,0:00:08.70,0:00:09.44,Caption,,0,0,0,,guerra había terminado.
-Dialogue: 0,0:00:09.82,0:00:10.16,Caption,,0,0,0,,Él pensó
-Dialogue: 0,0:00:10.19,0:00:10.52,Caption,,0,0,0,,que eran
-Dialogue: 0,0:00:10.55,0:00:10.88,Caption,,0,0,0,,una trampa.
-Dialogue: 0,0:00:11.27,0:00:11.53,Caption,,0,0,0,,Así que
-Dialogue: 0,0:00:11.56,0:00:11.82,Caption,,0,0,0,,se quedó
-Dialogue: 0,0:00:11.85,0:00:12.25,Caption,,0,0,0,,en la selva.
-Dialogue: 0,0:00:12.63,0:00:13.29,Caption,,0,0,0,,Veintinueve años.
-Dialogue: 0,0:00:13.68,0:00:14.04,Caption,,0,0,0,,Comía cocos
-Dialogue: 0,0:00:14.07,0:00:14.43,Caption,,0,0,0,,y robaba
-Dialogue: 0,0:00:14.46,0:00:14.83,Caption,,0,0,0,,arroz de
-Dialogue: 0,0:00:14.86,0:00:15.22,Caption,,0,0,0,,las casas.
-Dialogue: 0,0:00:15.61,0:00:16.04,Caption,,0,0,0,,Mató a
-Dialogue: 0,0:00:16.07,0:00:16.51,Caption,,0,0,0,,treinta personas
-Dialogue: 0,0:00:16.54,0:00:16.98,Caption,,0,0,0,,creyendo que
-Dialogue: 0,0:00:17.01,0:00:17.45,Caption,,0,0,0,,había guerra.
-Dialogue: 0,0:00:17.84,0:00:18.59,Caption,,0,0,0,,En 1974
-Dialogue: 0,0:00:18.62,0:00:19.37,Caption,,0,0,0,,lo encontró
-Dialogue: 0,0:00:19.40,0:00:20.16,Caption,,0,0,0,,un explorador.
-Dialogue: 0,0:00:20.54,0:00:20.95,Caption,,0,0,0,,Le dijo:
-Dialogue: 0,0:00:20.98,0:00:21.39,Caption,,0,0,0,,vuelve a
-Dialogue: 0,0:00:21.42,0:00:22.04,Caption,,0,0,0,,casa, ya terminó.
-Dialogue: 0,0:00:22.43,0:00:22.79,Caption,,0,0,0,,Él contestó:
-Dialogue: 0,0:00:22.82,0:00:23.19,Caption,,0,0,0,,sin la
-Dialogue: 0,0:00:23.22,0:00:23.58,Caption,,0,0,0,,orden de
-Dialogue: 0,0:00:23.61,0:00:24.18,Caption,,0,0,0,,mi comandante, no.
-Dialogue: 0,0:00:24.56,0:00:24.93,Caption,,0,0,0,,Así que
-Dialogue: 0,0:00:24.96,0:00:25.33,Caption,,0,0,0,,llevaron a
-Dialogue: 0,0:00:25.36,0:00:25.74,Caption,,0,0,0,,su comandante.
-Dialogue: 0,0:00:26.12,0:00:26.46,Caption,,0,0,0,,Su comandante
-Dialogue: 0,0:00:26.49,0:00:26.83,Caption,,0,0,0,,le dio
-Dialogue: 0,0:00:26.86,0:00:27.20,Caption,,0,0,0,,la orden
-Dialogue: 0,0:00:27.23,0:00:27.57,Caption,,0,0,0,,de rendirse.
-Dialogue: 0,0:00:27.95,0:00:28.32,Caption,,0,0,0,,Se rindió
-Dialogue: 0,0:00:28.35,0:00:28.72,Caption,,0,0,0,,con su
-Dialogue: 0,0:00:28.75,0:00:29.12,Caption,,0,0,0,,espada y
-Dialogue: 0,0:00:29.15,0:00:29.72,Caption,,0,0,0,,su uniforme limpio.
-Dialogue: 0,0:00:30.11,0:00:30.59,Caption,,0,0,0,,Japón ya
-Dialogue: 0,0:00:30.62,0:00:31.11,Caption,,0,0,0,,tenía televisores
-Dialogue: 0,0:00:31.14,0:00:31.62,Caption,,0,0,0,,y trenes
-Dialogue: 0,0:00:31.65,0:00:32.13,Caption,,0,0,0,,a reacción.
-Dialogue: 0,0:00:32.52,0:00:33.00,Caption,,0,0,0,,Murió en
-Dialogue: 0,0:00:33.03,0:00:33.51,Caption,,0,0,0,,2014, a
-Dialogue: 0,0:00:33.54,0:00:34.02,Caption,,0,0,0,,los noventa
-Dialogue: 0,0:00:34.05,0:00:34.78,Caption,,0,0,0,,y un años.
+Dialogue: 0,0:00:00.05,0:00:00.87,Caption,,0,0,0,,En 1945,
+Dialogue: 0,0:00:00.90,0:00:02.14,Caption,,0,0,0,,Japón se rindió.
+Dialogue: 0,0:00:02.53,0:00:02.85,Caption,,0,0,0,,Pero un
+Dialogue: 0,0:00:02.88,0:00:03.20,Caption,,0,0,0,,soldado no
+Dialogue: 0,0:00:03.23,0:00:03.54,Caption,,0,0,0,,se enteró.
+Dialogue: 0,0:00:03.93,0:00:04.32,Caption,,0,0,0,,Hiroo Onoda,
+Dialogue: 0,0:00:04.35,0:00:04.73,Caption,,0,0,0,,en una
+Dialogue: 0,0:00:04.76,0:00:05.35,Caption,,0,0,0,,isla de Filipinas.
+Dialogue: 0,0:00:05.74,0:00:06.17,Caption,,0,0,0,,Su orden
+Dialogue: 0,0:00:06.20,0:00:06.62,Caption,,0,0,0,,fue una
+Dialogue: 0,0:00:06.65,0:00:07.30,Caption,,0,0,0,,sola: nunca rendirse.
+Dialogue: 0,0:00:07.69,0:00:08.15,Caption,,0,0,0,,Le tiraron
+Dialogue: 0,0:00:08.18,0:00:08.65,Caption,,0,0,0,,panfletos: la
+Dialogue: 0,0:00:08.68,0:00:09.40,Caption,,0,0,0,,guerra había terminado.
+Dialogue: 0,0:00:09.78,0:00:10.10,Caption,,0,0,0,,Él pensó
+Dialogue: 0,0:00:10.13,0:00:10.44,Caption,,0,0,0,,que eran
+Dialogue: 0,0:00:10.47,0:00:10.79,Caption,,0,0,0,,una trampa.
+Dialogue: 0,0:00:11.18,0:00:11.43,Caption,,0,0,0,,Así que
+Dialogue: 0,0:00:11.46,0:00:11.71,Caption,,0,0,0,,se quedó
+Dialogue: 0,0:00:11.74,0:00:12.13,Caption,,0,0,0,,en la selva.
+Dialogue: 0,0:00:12.52,0:00:13.17,Caption,,0,0,0,,Veintinueve años.
+Dialogue: 0,0:00:13.56,0:00:13.92,Caption,,0,0,0,,Comía cocos
+Dialogue: 0,0:00:13.95,0:00:14.31,Caption,,0,0,0,,y robaba
+Dialogue: 0,0:00:14.34,0:00:14.70,Caption,,0,0,0,,arroz de
+Dialogue: 0,0:00:14.73,0:00:15.09,Caption,,0,0,0,,las casas.
+Dialogue: 0,0:00:15.48,0:00:15.90,Caption,,0,0,0,,Mató a
+Dialogue: 0,0:00:15.93,0:00:16.35,Caption,,0,0,0,,treinta personas
+Dialogue: 0,0:00:16.38,0:00:16.80,Caption,,0,0,0,,creyendo que
+Dialogue: 0,0:00:16.83,0:00:17.25,Caption,,0,0,0,,había guerra.
+Dialogue: 0,0:00:17.64,0:00:18.39,Caption,,0,0,0,,En 1974
+Dialogue: 0,0:00:18.42,0:00:19.18,Caption,,0,0,0,,lo encontró
+Dialogue: 0,0:00:19.21,0:00:19.97,Caption,,0,0,0,,un explorador.
+Dialogue: 0,0:00:20.35,0:00:20.76,Caption,,0,0,0,,Le dijo:
+Dialogue: 0,0:00:20.79,0:00:21.19,Caption,,0,0,0,,vuelve a
+Dialogue: 0,0:00:21.22,0:00:21.84,Caption,,0,0,0,,casa, ya terminó.
+Dialogue: 0,0:00:22.23,0:00:22.62,Caption,,0,0,0,,Él contestó:
+Dialogue: 0,0:00:22.65,0:00:23.05,Caption,,0,0,0,,sin la
+Dialogue: 0,0:00:23.08,0:00:23.47,Caption,,0,0,0,,orden de
+Dialogue: 0,0:00:23.50,0:00:24.11,Caption,,0,0,0,,mi comandante, no.
+Dialogue: 0,0:00:24.50,0:00:24.86,Caption,,0,0,0,,Así que
+Dialogue: 0,0:00:24.89,0:00:25.26,Caption,,0,0,0,,llevaron a
+Dialogue: 0,0:00:25.29,0:00:25.65,Caption,,0,0,0,,su comandante.
+Dialogue: 0,0:00:26.04,0:00:26.38,Caption,,0,0,0,,Su comandante
+Dialogue: 0,0:00:26.41,0:00:26.76,Caption,,0,0,0,,le dio
+Dialogue: 0,0:00:26.79,0:00:27.14,Caption,,0,0,0,,la orden
+Dialogue: 0,0:00:27.17,0:00:27.51,Caption,,0,0,0,,de rendirse.
+Dialogue: 0,0:00:27.90,0:00:28.27,Caption,,0,0,0,,Se rindió
+Dialogue: 0,0:00:28.30,0:00:28.66,Caption,,0,0,0,,con su
+Dialogue: 0,0:00:28.69,0:00:29.06,Caption,,0,0,0,,espada y
+Dialogue: 0,0:00:29.09,0:00:29.66,Caption,,0,0,0,,su uniforme limpio.
+Dialogue: 0,0:00:30.04,0:00:30.54,Caption,,0,0,0,,Japón ya
+Dialogue: 0,0:00:30.57,0:00:31.07,Caption,,0,0,0,,tenía televisores
+Dialogue: 0,0:00:31.10,0:00:31.59,Caption,,0,0,0,,y trenes
+Dialogue: 0,0:00:31.62,0:00:32.12,Caption,,0,0,0,,a reacción.
+Dialogue: 0,0:00:32.50,0:00:32.99,Caption,,0,0,0,,Murió en
+Dialogue: 0,0:00:33.02,0:00:33.50,Caption,,0,0,0,,2014, a
+Dialogue: 0,0:00:33.53,0:00:34.01,Caption,,0,0,0,,los noventa
+Dialogue: 0,0:00:34.04,0:00:34.78,Caption,,0,0,0,,y un años.
 Dialogue: 0,0:00:35.17,0:00:35.68,Caption,,0,0,0,,Veintinueve años
 Dialogue: 0,0:00:35.71,0:00:36.23,Caption,,0,0,0,,defendiendo una
 Dialogue: 0,0:00:36.26,0:00:36.77,Caption,,0,0,0,,guerra que
